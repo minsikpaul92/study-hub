@@ -1438,5 +1438,372 @@
     "href": "week-01.html#polymorphism"
    }
   ]
+ },
+ {
+  "week": 9,
+  "topic": "Streams",
+  "level": 1,
+  "q": "Which four abstract classes are the roots of the Java stream hierarchy?",
+  "opts": [
+   "InputStream, OutputStream, Reader, Writer",
+   "Stream, InputStream, OutputStream, File",
+   "FileInputStream, FileOutputStream, FileReader, FileWriter",
+   "Reader, Writer, Scanner, PrintWriter"
+  ],
+  "ex": "바이트 스트림은 InputStream/OutputStream, 문자 스트림은 Reader/Writer가 뿌리예요. 공통 부모 `Stream` 클래스는 없어요. File* 클래스들은 이 뿌리의 자식이에요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Streams",
+    "href": "week-09.html#streams"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "FileOutputStream",
+  "level": 2,
+  "q": "The file `log.dat` already contains 100 bytes. After this code runs, how many bytes does it contain?",
+  "code": "try (FileOutputStream out = new FileOutputStream(\"log.dat\")) {\n    out.write(new byte[10]);\n}",
+  "opts": [
+   "10",
+   "110",
+   "100",
+   "It throws FileNotFoundException because the file exists"
+  ],
+  "ex": "인자가 하나인 생성자는 기존 내용을 지우고 처음부터 써요(덮어쓰기). 이어쓰려면 `new FileOutputStream(\"log.dat\", true)`.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Writing binary data: FileOutputStream",
+    "href": "week-09.html#writing-binary-data-fileoutputstream"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Exceptions",
+  "level": 2,
+  "q": "Why does this code not compile?",
+  "code": "try {\n    FileReader r = new FileReader(\"a.txt\");\n} catch (IOException e) {\n} catch (FileNotFoundException e) {\n}",
+  "opts": [
+   "FileNotFoundException is a subclass of IOException, so the second catch is unreachable",
+   "FileReader does not throw FileNotFoundException",
+   "You cannot have two catch blocks",
+   "IOException must be caught last only for byte streams"
+  ],
+  "ex": "자식 예외(FileNotFoundException)를 부모(IOException)보다 먼저 써야 해요. 순서가 반대면 두 번째 catch에 절대 도달할 수 없어서 컴파일 에러.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Writing binary data: FileOutputStream",
+    "href": "week-09.html#writing-binary-data-fileoutputstream"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "DataOutputStream",
+  "level": 2,
+  "q": "A file was written with `out.writeInt(7); out.writeUTF(\"Hi\"); out.writeDouble(2.5);`. Which read sequence is correct?",
+  "opts": [
+   "readInt(), readUTF(), readDouble()",
+   "readUTF(), readInt(), readDouble()",
+   "readDouble(), readUTF(), readInt()",
+   "Any order works because each value is tagged with its type"
+  ],
+  "ex": "DataInputStream은 타입 표시 없이 바이트만 읽어서, 쓴 순서 그대로 읽어야 해요. 순서가 바뀌면 엉뚱한 값이나 EOFException이 나요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · DataOutputStream",
+    "href": "week-09.html#dataoutputstream"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "BufferedReader",
+  "level": 1,
+  "q": "What does `BufferedReader.readLine()` return at the end of the file?",
+  "opts": [
+   "null",
+   "An empty string \"\"",
+   "-1",
+   "It throws EOFException"
+  ],
+  "ex": "`while ((line = br.readLine()) != null)`이 표준 반복문이에요. -1은 `read()`가 한 바이트/문자씩 읽을 때 파일 끝 표시예요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Reading text: BufferedReader and Scanner",
+    "href": "week-09.html#reading-text-bufferedreader-and-scanner"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Buffering",
+  "level": 2,
+  "q": "A program writes several lines with a `BufferedWriter` but never calls `close()` or `flush()`. What is the most likely result?",
+  "opts": [
+   "Some or all of the text may never reach the file",
+   "The file always contains every line",
+   "The program does not compile",
+   "The JVM throws IOException at the end of main"
+  ],
+  "ex": "버퍼(기본 8192바이트)가 다 차거나 flush/close할 때만 실제로 파일에 써요. 그래서 try-with-resources로 닫는 게 중요해요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Buffering and Chained Streams",
+    "href": "week-09.html#buffering-and-chained-streams"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "try-with-resources",
+  "level": 1,
+  "q": "What must a class implement to be used in a try-with-resources statement?",
+  "opts": [
+   "AutoCloseable",
+   "Serializable",
+   "Runnable",
+   "Iterable"
+  ],
+  "ex": "블록이 끝날 때 자동으로 `close()`를 부르려면 `AutoCloseable`(또는 그 자식 `Closeable`)이어야 해요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · try-with-resources (Java 7)",
+    "href": "week-09.html#try-with-resources-java-7"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "try-with-resources",
+  "level": 3,
+  "q": "In what order are the resources closed?",
+  "code": "try (A a = new A(); B b = new B()) {\n    System.out.println(\"body\");\n}",
+  "opts": [
+   "body, then b.close(), then a.close()",
+   "body, then a.close(), then b.close()",
+   "a.close(), b.close(), then body",
+   "Only the last resource is closed"
+  ],
+  "ex": "자원은 선언의 반대 순서로 닫혀요. B가 A를 감싸고 있을 수 있으니 바깥(나중에 만든 것)부터 닫는 거예요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · try-with-resources (Java 7)",
+    "href": "week-09.html#try-with-resources-java-7"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Byte vs Character",
+  "level": 1,
+  "q": "Which statement about byte and character streams is correct?",
+  "opts": [
+   "Character streams handle Unicode text encoding; binary (byte) streams are more efficient for raw data",
+   "Byte streams are always better for reading text files",
+   "Character streams read 8 bits at a time",
+   "There is no difference since Java 7"
+  ],
+  "ex": "문자 스트림은 16비트 char 단위로 인코딩을 처리하고, 바이트 스트림은 변환 없이 raw 데이터를 다뤄 더 효율적이에요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Byte Stream vs Character Stream",
+    "href": "week-09.html#byte-stream-vs-character-stream"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Serialization",
+  "level": 1,
+  "q": "What kind of interface is `Serializable`?",
+  "opts": [
+   "A marker interface with no methods",
+   "A functional interface with one method",
+   "An abstract class",
+   "An interface with writeObject and readObject methods you must implement"
+  ],
+  "ex": "메서드가 하나도 없는 표시용(marker) 인터페이스예요. \"이 객체는 직렬화해도 된다\"는 허락이에요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Serialization",
+    "href": "week-09.html#serialization"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Serialization",
+  "level": 2,
+  "q": "`Order` implements Serializable and has a field `Customer customer`. `Customer` does not implement Serializable. What happens on `out.writeObject(order)`?",
+  "opts": [
+   "NotSerializableException is thrown",
+   "Only the Order fields are saved and customer becomes null",
+   "It compiles with an error",
+   "Customer is converted to a String automatically"
+  ],
+  "ex": "객체 안의 객체도 전부 Serializable이어야 해요(고기 분쇄기 비유). 이 문제는 실행할 때 NotSerializableException.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Serialization",
+    "href": "week-09.html#serialization"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Deserialization",
+  "level": 2,
+  "q": "Which line correctly reads an object back?",
+  "opts": [
+   "`Account a = (Account) in.readObject();` with ClassNotFoundException handled",
+   "`Account a = in.readObject();`",
+   "`Account a = in.readObject(Account.class);`",
+   "`Account a = new Account(in);`"
+  ],
+  "ex": "`readObject()`는 Object를 돌려줘서 캐스팅이 필요하고, checked 예외 ClassNotFoundException도 처리해야 해요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · De-Serialization",
+    "href": "week-09.html#de-serialization"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "transient/static",
+  "level": 3,
+  "q": "What is printed?",
+  "code": "class User implements Serializable {\n    String name = \"Ann\";\n    transient int age = 20;\n    static String school = \"Seneca\";\n}\n// save a User, then: User.school = \"York\";\n// read it back into u\nSystem.out.println(u.name + \" \" + u.age + \" \" + User.school);",
+  "opts": [
+   "Ann 0 York",
+   "Ann 20 Seneca",
+   "Ann 20 York",
+   "Ann 0 Seneca"
+  ],
+  "ex": "transient는 저장 안 돼서 기본값 0. static은 객체가 아니라 클래스의 값이라 파일과 상관없이 지금 값(York).",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Serialization rules",
+    "href": "week-09.html#serialization-rules"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Deserialization",
+  "level": 2,
+  "q": "During deserialization of a Serializable class, is its constructor called?",
+  "opts": [
+   "No, fields are restored directly from the stream",
+   "Yes, the no-argument constructor is always called",
+   "Yes, the constructor with the most parameters is called",
+   "Only if the class has transient fields"
+  ],
+  "ex": "역직렬화 때 Serializable 클래스 자신의 생성자는 불리지 않아요(규칙 4). 슬라이드의 '인자 없는 생성자 필요' 문장은 Serializable이 아닌 첫 부모에 대한 이야기예요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Serialization rules",
+    "href": "week-09.html#serialization-rules"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "RandomAccessFile",
+  "level": 2,
+  "q": "Five ints (0, 10, 20, 30, 40) were written with `writeInt`. What does this print?",
+  "code": "RandomAccessFile f = new RandomAccessFile(\"n.dat\", \"r\");\nf.seek(8);\nint v = f.readInt();\nSystem.out.println(v + \" \" + f.getFilePointer());",
+  "opts": [
+   "20 12",
+   "10 8",
+   "20 8",
+   "30 12"
+  ],
+  "ex": "int는 4바이트라 8번 위치는 세 번째 int(20). 4바이트를 읽었으니 포인터는 12.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · RandomAccessFile",
+    "href": "week-09.html#randomaccessfile"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "In-class CSV",
+  "level": 2,
+  "q": "In the in-class `FileStudentRepository`, why is `if (split.length == 3)` checked before creating a Student?",
+  "opts": [
+   "To skip malformed lines instead of crashing with ArrayIndexOutOfBoundsException",
+   "Because BufferedReader returns three tokens per line",
+   "To make the file Serializable",
+   "Because split always returns 3 elements"
+  ],
+  "ex": "한 줄을 `split(\",\")`했을 때 칸이 모자라면 `split[2]`에서 ArrayIndexOutOfBoundsException이 나요. 칸 수를 먼저 확인해서 그런 줄은 건너뛰어요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Example: FileStudentRepository (CSV with BufferedReader and BufferedWriter)",
+    "href": "week-09.html#example-filestudentrepository-csv-with-bufferedreader-and-bufferedwriter"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "In-class JSON",
+  "level": 3,
+  "q": "Why does the in-class JsonStudentRepository use `new TypeReference<List<Student>>() {}` with Jackson?",
+  "opts": [
+   "Generic type information is erased at runtime, so Jackson needs it to build Student objects instead of maps",
+   "TypeReference makes the file Serializable",
+   "It enables pretty printing",
+   "It is required to write JSON, not to read it"
+  ],
+  "ex": "`List.class`만으로는 리스트 안의 타입을 몰라서 Jackson이 LinkedHashMap으로 채워요. 익명 클래스 `{}`로 List<Student> 타입 정보를 남기는 트릭이에요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Example: JsonStudentRepository (Jackson ObjectMapper)",
+    "href": "week-09.html#example-jsonstudentrepository-jackson-objectmapper"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "In-class DI",
+  "level": 2,
+  "q": "`IStudentRepository` has two implementations bound in Guice. How does `StudentService` choose the CSV one?",
+  "code": "bind(IStudentRepository.class).annotatedWith(Names.named(\"csv\")).to(FileStudentRepository.class);\nbind(IStudentRepository.class).annotatedWith(Names.named(\"json\")).to(JsonStudentRepository.class);",
+  "opts": [
+   "Constructor parameter annotated with @Named(\"csv\")",
+   "Guice picks the first binding automatically",
+   "By calling new FileStudentRepository() in the service",
+   "By naming the parameter csvRepo"
+  ],
+  "ex": "이름표를 붙여 bind했으면 받는 쪽도 `@Named(\"csv\")`로 같은 이름표를 달아야 해요. 변수 이름은 Guice가 보지 않아요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Example: AppModule (@Named bindings)",
+    "href": "week-09.html#example-appmodule-named-bindings"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "In-class XML",
+  "level": 2,
+  "q": "In the JAXB version, what do marshal and unmarshal mean?",
+  "opts": [
+   "marshal: object to XML; unmarshal: XML to object",
+   "marshal: XML to object; unmarshal: object to XML",
+   "marshal: compress the file; unmarshal: decompress it",
+   "Both write XML, unmarshal also validates"
+  ],
+  "ex": "Marshal = 객체를 XML로 저장, Unmarshal = XML을 객체로 읽기. unmarshal 결과는 Object라 캐스팅해요.",
+  "refs": [
+   {
+    "label": "Week 9 노트 · Example: XmlStudentRepository (Marshaller and Unmarshaller)",
+    "href": "week-09.html#example-xmlstudentrepository-marshaller-and-unmarshaller"
+   }
+  ]
  }
 ]

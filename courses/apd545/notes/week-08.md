@@ -46,6 +46,7 @@
 | 4 | [Insert and Select using PreparedStatement](#practice-4) | books 테이블에 PreparedStatement로 두 권 넣고 이름으로 검색하기 |
 | 5 | [Step 8: JdbcDao for database operations](#practice-5) | JdbcDao.insertRecord를 SQLite URL로 바꿔서 쳐 보기 |
 | 6 | [JdbcDao.validate](#practice-6) | validate를 쳐서 맞는/틀린 비밀번호로 true/false 확인 |
+| 7 | [Example: AuthService (BCrypt hashpw and checkpw)](#practice-7) | register와 loginUser를 쳐서 hashpw(평문, gensalt())와 checkpw(평문, 해시) 순서 익히기 (pom에 org.mindrot:jbcrypt 0.4) |
 
 나머지 👀 표시는 읽고 이해만 하면 돼요. 같은 개념을 위 예제에서 이미 타이핑해요.
 
@@ -57,6 +58,7 @@
 - 2. 📑 강의 슬라이드: Week 8 · Segment 2. ORM and Design Patterns
 - 3. 📑 강의 슬라이드: Week 8 · Segment 3. Introduction to JDBC
 - 4. 📑 강의 슬라이드: Week 8 · Segment 4. JavaFX and JDBC
+- 5. 💻 교수님 샘플 코드: Week 8 샘플 코드: WK_8_loginUsingBcrypt (BCrypt 해시 로그인 + 역할별 화면)
 - ⌨️ 직접 해 보기: SQLite로 JDBC 한 파일 연습
 - 🧩 이번 주 토이 프로젝트: CafeOrder Week 8
 - ✅ Quiz 5 대비 체크리스트 (Week 8)
@@ -1095,6 +1097,316 @@ public boolean validate(String emailId, String password) throws SQLException {
 `return true`가 try 블록 안에 있어도 try-with-resources가 **close를 먼저 하고** 돌아가요. 걱정 안 해도 돼요.
 
 참고: 실제 서비스에서는 비밀번호를 그대로 저장하지 않고 **해시**해서 저장해요. 수업 예제는 개념 설명용이에요.
+
+
+---
+
+## 5. 💻 교수님 샘플 코드: Week 8 샘플 코드: WK_8_loginUsingBcrypt (BCrypt 해시 로그인 + 역할별 화면)
+
+<div class="sum" data-kind="type">
+
+**🧭 먼저 한국어로** · ⌨️ IntelliJ에서 직접 쳐 보기
+
+Week 8 인클래스 예제예요(이번에 새로 받은 코드). 회원가입할 때 비밀번호를 **BCrypt 해시**로 바꿔 저장하고, 로그인할 때 해시와 비교해요. 로그인한 사람의 **역할(admin/client)**에 따라 다른 화면으로 보내고, 그 화면 컨트롤러에 User 객체를 **람다(Consumer)로 넘겨요**. 저장소는 아직 DB가 아니라 HashMap이에요.
+
+**이 챕터 구성**
+
+- ⌨️ **Example: User model (hash, never the plain password)**: 필드가 `passwordHash`예요. 평문 비밀번호는 절대 저장하지 않는다가 이 예제의 핵심 문장이에요.
+- ⌨️ **Example: UserRepository (in-memory HashMap)**: `Map<String, User>`에 username을 키로 저장.
+- ⌨️ **[Example: AuthService (BCrypt hashpw and checkpw)](#practice-7)**:  (⌨️ register와 loginUser를 쳐서 hashpw(평문, gensalt())와 checkpw(평문, 해시) 순서 익히기 (pom에 org.mindrot:jbcrypt 0.4))
+- ⌨️ **Example: AppModule**: `bind(UserRepository.class).asEagerSingleton()`: 인터페이스 없이 구체 클래스를 싱글톤으로, 그리고 앱 시작할 때 바로(eager) 만들어 둬요.
+- ⌨️ **Example: SceneManager (switchScene with a Consumer)**: 화면 전환을 한 곳에 모은 클래스예요. `switchScene(fxmlPath, controllerConsumer)`
+- ⌨️ **Example: AuthController**: `implements SceneManagerAware`: SceneManager를 생성자가 아니라 `setSceneManager`로 받아요(FXML 로드 후 헬퍼가 넣어 줌).
+
+</div>
+
+> 원문 출처: APD545 Week 8 교수님 샘플 코드 WK_8_loginUsingBcrypt (Blackboard In-class examples), 주요 파일 발췌. import 문은 생략
+
+### 💻 Example: User model (hash, never the plain password)
+
+```java
+
+public class User {
+    private final String username;
+    private final String passwordHash; // We store the hash, NEVER the plain password
+    private final String role; // "ADMIN" or "CLIENT"
+
+    public User(String username, String passwordHash, String role) {
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.role = role;
+    }
+
+    public String getUsername() { return username; }
+    public String getPasswordHash() { return passwordHash; }
+    public String getRole() { return role; }
+}
+```
+
+**🇰🇷 한글 해설**
+
+필드가 `passwordHash`예요. **평문 비밀번호는 절대 저장하지 않는다**가 이 예제의 핵심 문장이에요. 모든 필드가 `final`이라 만든 뒤에는 못 바꿔요(getter만 있음).
+
+### 💻 Example: UserRepository (in-memory HashMap)
+
+```java
+
+
+public class UserRepository {
+    private final Map<String, User> users = new HashMap<>();
+
+    public void save(User user) {
+        users.put(user.getUsername(), user);
+    }
+
+    public User findByUsername(String username) {
+        return users.get(username);
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+`Map<String, User>`에 username을 키로 저장. `get`이라 찾는 속도가 빨라요(O(1)). 앱을 끄면 사라지는 **메모리 저장소**라서, 나중에 Week 10, 11처럼 Hibernate 저장소로 바꿔 끼우는 연습 대상이에요.
+
+### 💻 Example: AuthService (BCrypt hashpw and checkpw)
+
+
+<p class="typeit" id="practice-7">⌨️ <b>이 코드는 IntelliJ에서 직접 쳐 보세요</b>: register와 loginUser를 쳐서 hashpw(평문, gensalt())와 checkpw(평문, 해시) 순서 익히기 (pom에 org.mindrot:jbcrypt 0.4)</p>
+
+```java
+
+
+public class AuthService {
+    private final UserRepository repo;
+
+    @Inject
+    public AuthService(UserRepository repo) {
+        this.repo = repo;
+    }
+
+    public boolean register(String username, String plainPassword) {
+        // TODO: Check if user already exists
+        // TODO: Hash password using BCrypt.hashpw() and BCrypt.gensalt()
+        // TODO: Assign role (e.g., ADMIN if username starts with "admin", else CLIENT)
+        // TODO: Save new User to repository
+        if(repo.findByUsername(username) != null) {return false;}
+        String hash = BCrypt.hashpw(plainPassword, BCrypt.gensalt());
+        String role = username.toLowerCase().startsWith("admin") ? "admin" : "client";
+
+        repo.save(new User(username, hash, role));
+        System.out.println("Registered User: " + username + " hashedPassword = " + hash);
+        return true;
+    }
+
+    public User loginUser(String username, String plainPassword) {
+        // TODO: Find user in repository by username
+        // TODO: If found, verify password using BCrypt.checkpw()
+        // TODO: Return the User object if valid, otherwise return null
+        User user = repo.findByUsername(username);
+        if(user!=null && BCrypt.checkpw(plainPassword, user.getPasswordHash())){
+            return user;
+        }
+        return null;
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+**가입(`register`)**
+1. 이미 있는 username이면 `false`.
+2. `BCrypt.hashpw(plainPassword, BCrypt.gensalt())`: **salt**(매번 다른 무작위 값)를 섞어 해시. 그래서 같은 비밀번호를 두 번 가입해도 해시 문자열이 **매번 달라요**(`$2a$10$...` 모양, 60자).
+3. username이 `admin`으로 시작하면 역할 `"admin"`, 아니면 `"client"`.
+
+**로그인(`loginUser`)**
+- 해시는 되돌릴 수 없어서(단방향) "해시를 풀어서 비교"하지 않아요. `BCrypt.checkpw(입력한 평문, 저장된 해시)`가 해시 안에 들어 있는 salt로 입력값을 다시 해시해서 비교해요.
+- 함정: `hashpw(입력값, gensalt())`로 새로 해시해서 `equals`로 비교하면 salt가 달라서 **항상 실패**해요. 반드시 `checkpw`.
+
+⚠️ 주석에는 역할이 `"ADMIN"`, `"CLIENT"`(대문자)라고 적혀 있는데 실제 코드는 소문자 `"admin"`이고, 컨트롤러도 `equals("admin")`으로 비교해서 동작은 맞아요. 대소문자가 섞이면 비교가 깨지니 시험에서 이런 코드가 나오면 주의.
+
+### 💻 Example: AppModule
+
+```java
+
+
+/**
+ * Configures Guice dependency injection bindings.
+ */
+public class AppModule extends AbstractModule {
+    @Override
+    protected void configure() {
+        //TODO: Bind User with Its Repository
+        bind(UserRepository.class).asEagerSingleton();
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+`bind(UserRepository.class).asEagerSingleton()`: 인터페이스 없이 **구체 클래스를 싱글톤**으로, 그리고 **앱 시작할 때 바로**(eager) 만들어 둬요. 싱글톤이 아니면 화면마다 새 HashMap이 생겨서 가입한 사용자를 로그인 화면이 못 찾아요.
+
+### 💻 Example: SceneManager (switchScene with a Consumer)
+
+```java
+
+
+
+/**
+ * Utility class to handle scene switching.
+ * Keeps navigation logic centralized.
+ */
+public class SceneManager {
+
+    private final Stage stage;
+    private final Injector injector;
+
+    public SceneManager(Stage stage, Injector injector) {
+        this.stage = stage;
+        this.injector = injector;
+    }
+
+    /**
+     * Switches the active scene and optionally passes data to the new controller.
+     *
+     * @param fxmlPath The path to the view to load
+     * @param controllerConsumer A lambda to execute methods on the loaded controller (e.g., passing a User object)
+     */
+    public void switchScene(String fxmlPath, Consumer<Object> controllerConsumer) {
+        try {
+            // TODO: 1. Call FXMLLoaderHelper to load the FXML and retrieve the FXMLLoadResult
+
+            // TODO: 2. Validate the result is not null
+
+            // TODO: 3. If a controllerConsumer was provided, accept the controller from the result
+
+            // TODO: 4. Set the loaded root into a new Scene on the primary Stage
+
+            // TODO: 5. Call stage.show() to render the new scene
+
+            FXMLLoadResult result = FXMLLoaderHelper.loadWithSceneManagerAndController(fxmlPath,
+                    injector, this);
+            if(result == null) {throw new IllegalStateException("FXML loader returned null for " + fxmlPath);}
+
+            if(controllerConsumer != null) {
+                controllerConsumer.accept(result.controller);
+            }
+
+            stage.setScene(new Scene(result.root));
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+화면 전환을 한 곳에 모은 클래스예요. `switchScene(fxmlPath, controllerConsumer)`
+
+1. FXML 로드(Guice controller factory 사용) → `FXMLLoadResult`(root + controller).
+2. `controllerConsumer.accept(result.controller)`: **새 화면의 컨트롤러를 받아서 뭔가 해 주는 람다**. 다음 화면에 데이터를 넘기는 방법이에요.
+3. `stage.setScene(new Scene(root))`.
+
+`Consumer<Object>`는 "값 하나를 받고 아무것도 반환하지 않는 함수" 인터페이스예요(Week 10 Lambda의 함수형 인터페이스). 넘길 게 없으면 `null`.
+
+### 💻 Example: AuthController
+
+```java
+
+
+/**
+ * Handles login and registration actions.
+ * Implements SceneManagerAware to receive the SceneManager for navigation.
+ */
+public class AuthController implements SceneManagerAware {
+
+    @FXML private TextField usernameField;
+    @FXML private PasswordField passwordField;
+    @FXML private Text message;
+
+    private final AuthService authService;
+    private SceneManager sceneManager;
+
+    @Inject
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+
+    // TODO: Create a constructor and use @Inject to receive the AuthService from Guice
+
+    @Override
+    public void setSceneManager(SceneManager sceneManager) {
+        // TODO: Assign the injected sceneManager to the class field
+        this.sceneManager = sceneManager;
+    }
+
+    @FXML
+    public void initialize() {
+        // Optional: Print a debug statement to show students when JavaFX calls initialize()
+    }
+
+    @FXML
+    private void goToRegister() {
+        // TODO: Use the sceneManager to switch to the register-view.fxml
+        if(sceneManager != null) {
+            sceneManager.switchScene("/ca/senecacollege/application/wk_8_loginusingbcrypt/register-view.fxml",null);
+        }
+    }
+
+    @FXML
+    private void goToLogin() {
+        // TODO: Use the sceneManager to switch to the login-view.fxml
+        if(sceneManager != null) {
+            sceneManager.switchScene("/ca/senecacollege/application/wk_8_loginusingbcrypt/login-view.fxml",null);
+        }
+    }
+
+    @FXML
+    private void handleRegister() {
+        // TODO: 1. Call authService.register() with the text from the input fields
+        // TODO: 2. Update the 'message' text based on whether registration succeeded or failed
+        boolean success = authService.register(usernameField.getText(), passwordField.getText());
+        message.setText(success ? "Register successfully" : "Register failed/ User already exists");
+    }
+
+    @FXML
+    private void handleLogin() {
+        // TODO: 1. Call authService.loginUser() with the text from the input fields
+        // TODO: 2. If the returned user is null, show an "Invalid credentials" message
+        // TODO: 3. If successful, check the user's role ("ADMIN" or "CLIENT")
+        // TODO: 4. Switch to the appropriate view (admin-view.fxml or client-view.fxml)
+        //          and use the lambda callback to pass the User object to the new controller
+
+        User user = authService.loginUser(usernameField.getText(), passwordField.getText());
+        if(user != null) {
+            message.setText("Login successfully");
+            if(user.getRole().equals("admin")) {
+                sceneManager.switchScene("/ca/senecacollege/application/wk_8_loginusingbcrypt/admin-view.fxml",
+                        ctrl->((AdminController) ctrl).setUser(user));
+            }
+            else
+            {
+                sceneManager.switchScene("/ca/senecacollege/application/wk_8_loginusingbcrypt/client-view.fxml",
+                        ctrl->((ClientController) ctrl).setUser(user));
+            }
+        }
+        else {
+            message.setText("Login failed/ Invalid Credentials");
+        }
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+- `implements SceneManagerAware`: SceneManager를 생성자가 아니라 `setSceneManager`로 받아요(FXML 로드 후 헬퍼가 넣어 줌).
+- 로그인 성공 시: `sceneManager.switchScene("admin-view.fxml", ctrl -> ((AdminController) ctrl).setUser(user))`. 받은 컨트롤러가 `Object`라서 **캐스팅** 후 User를 넘겨요.
+- 메시지는 `Alert` 대신 화면의 `Text`에 표시.
+- 실패 메시지가 "아이디가 없음"인지 "비밀번호 틀림"인지 구분하지 않아요. 공격자가 어떤 아이디가 있는지 알아내지 못하게 하는 보안 습관이에요.
 
 
 ---

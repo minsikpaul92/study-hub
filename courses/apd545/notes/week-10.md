@@ -57,6 +57,7 @@
 - 1. 📑 강의 슬라이드: Week 10 · Segment 1. Lambda and Stream
 - 2. 📑 강의 슬라이드: Week 10 · Segment 2. Properties and Binding
 - 3. 📑 강의 슬라이드: Week 10 · Segment 4. GUI Editor: Painter App with Scene Builder
+- 4. 💻 교수님 샘플 코드: Week 10 샘플 코드: WK_10_IOC_Hibernate_FXML (Hibernate + SQLite + 화면 4개)
 - 🧩 이번 주 토이 프로젝트: CafeOrder Week 10
 - ✅ 시험 대비 체크리스트 (Week 10)
 - ✍️ 손으로 써 보기
@@ -796,6 +797,532 @@ public class PainterController {
 - **Clear**: `getChildren().clear()`.
 
 Paint vs Color: `Color`는 `Paint`의 자식이에요. 그래서 `Paint brushColor = Color.BLACK;`이 돼요.
+
+
+---
+
+## 4. 💻 교수님 샘플 코드: Week 10 샘플 코드: WK_10_IOC_Hibernate_FXML (Hibernate + SQLite + 화면 4개)
+
+<div class="sum" data-kind="read">
+
+**🧭 먼저 한국어로** · 👀 읽고 이해하기 (타이핑 안 해도 돼요)
+
+Week 10 인클래스 예제예요. 이름은 IOC_Hibernate_FXML. 슬라이드 Week 8 Segment 1~2의 **ORM(Hibernate)**을 실제로 써요. SQLite 파일(`students.db`)에 학생을 저장하고, 화면 4개(메인, 추가, 목록/삭제, 검색/수정)를 Guice로 만든 다음 **enum 이름으로 Scene을 바꿔 끼워요**. 이번 주 Lambda(`injector::getInstance`, `cv -> ...`)도 곳곳에 나와요.
+
+**이 챕터 구성**
+
+- ⌨️ **Example: Student entity (JPA annotations)**: JDBC에서는 SQL을 직접 썼지만, ORM은 클래스 = 테이블, 객체 = 행으로 매핑해요.
+- ⌨️ **Example: HibernateUtil (SessionFactory)**: `SessionFactory`는 DB 연결 설정을 담은 무거운 공장이라 앱 전체에 하나만 만들어요(`if (sessionFactory != null) return`, `synchronized`).
+- ⌨️ **Example: StudentRepository interface**: Repository 패턴 그대로예요. CRUD 다섯 개.
+- ⌨️ **Example: HibernateStudentRepository (Session, Transaction, HQL)**: 모든 메서드가 같은 틀이에요. 시험에 쓰라고 나오면 이 순서를 그대로 쓰면 돼요.
+- ⌨️ **Example: AppModule (toInstance and @Provides SessionFactory)**: Guice 바인딩 3종 세트가 다 나와요.
+- ⌨️ **Example: SceneRepository and SceneName**: 화면(Scene) 4개를 시작할 때 미리 다 만들어 `EnumMap<SceneName, Scene>`에 넣어 두고, 버튼을 누르면 `stage.setScene(scenes.get(SceneName.SCENE1))`처럼 꺼내 써요.
+- ⌨️ **Example: HelloApplication (init, start, stop)**: JavaFX 생명주기 세 메서드가 다 있어요(시험 단골).
+- ⌨️ **Example: ViewOneController (validate and save)**: 입력 검증 순서가 좋은 예예요: 빈칸 확인 → `parseInt`(NumberFormatException 잡기) → 범위 확인 → 저장(DB 예외 잡기).
+
+</div>
+
+> 원문 출처: APD545 Week 10 교수님 샘플 코드 WK_10_IOC_Hibernate_FXML (Blackboard In-class examples), 주요 파일 발췌. import 문은 생략
+
+### 💻 Example: Student entity (JPA annotations)
+
+```java
+// TODO: Annotate this class as a JPA @Entity mapped to @Table(name = "students")
+@Entity
+@Table (name = "students")
+public class Student {
+
+    // TODO: Annotate id with @Id and @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id //Primary key
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // TODO: Annotate fields with @Column
+    @Column (nullable = false, length = 150)
+    private String name;
+    @Column  (nullable = false, unique = true, length = 200)
+    private String email;
+    @Column
+    private Integer age;
+
+    public Student() {}
+
+    public Student(String name, String email, Integer age) {
+        this.name = name;
+        this.email = email;
+        this.age = age;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Integer getAge() {
+        return age;
+    }
+
+    public void setAge(Integer age) {
+        this.age = age;
+    }
+
+    @Override
+    public String toString() {
+        return "Student{id=" + id + ", name='" + name + "', email='" + email + "', age=" + age + "}";
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+JDBC에서는 SQL을 직접 썼지만, ORM은 **클래스 = 테이블, 객체 = 행**으로 매핑해요.
+
+- `@Entity`: 이 클래스는 DB에 저장되는 엔티티. `@Table(name = "students")`: 테이블 이름.
+- `@Id` + `@GeneratedValue(strategy = GenerationType.IDENTITY)`: 기본키, DB가 자동 증가(AUTOINCREMENT)로 채워요. 그래서 `id` 타입이 `Long`(객체)이라 저장 전에는 **null**.
+- `@Column(nullable = false, unique = true, length = 200)`: NOT NULL, UNIQUE 같은 제약. email이 unique라서 같은 이메일로 두 번 저장하면 예외 → 컨트롤러가 "Email may already exist" 표시.
+- **인자 없는 생성자 필수**: Hibernate가 조회 결과로 객체를 만들 때 써요(Jackson, JAXB와 같은 이유).
+
+### 💻 Example: HibernateUtil (SessionFactory)
+
+```java
+public final class HibernateUtil {
+
+    private static final Logger logger = AppLogger.getLogger(InMemorySceneRepository.class);
+    private static SessionFactory sessionFactory;
+
+    private HibernateUtil() {}
+
+    public static synchronized SessionFactory buildSessionFactory() {
+        // TODO: Configure SQLite JDBC properties, register Student.class, and build SessionFactory
+        if(sessionFactory != null) {
+            return sessionFactory;
+        }
+        try{
+            logger.info("Building Hibernate SessionFactory for SQLite (students.db)...");
+
+            Properties properties = new Properties();
+            properties.put("hibernate.connection.driver_class", "org.sqlite.JDBC");
+            properties.put("hibernate.connection.url", "jdbc:sqlite:students.db");
+            properties.put("hibernate.dialect", "org.hibernate.dialect.SQLiteDialect");//tells how the sql should behave in manner of database like how to do AUTOINCREMENT etc.
+            properties.put("hibernate.hbm2ddl.auto", "update");
+            properties.put("hibernate.show_sql", "true");
+            properties.put("hibernate.format_sql", "true");
+
+            Configuration configuration = new Configuration();
+            configuration.setProperties(properties);
+            configuration.addAnnotatedClass(Student.class);
+
+            sessionFactory = configuration.buildSessionFactory();
+            logger.info("Hibernate SessionFactory created.");
+
+            return sessionFactory;
+        }catch(Exception e) {
+            logger.log(Level.SEVERE, "Failed to create SessionFactory", e);
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    public static synchronized void shutdown() {
+        // TODO: Close sessionFactory if not null
+        if(sessionFactory != null) {
+            logger.info("Shutting down Hibernate SessionFactory.");
+            sessionFactory.close();
+            sessionFactory = null;
+        }
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+`SessionFactory`는 DB 연결 설정을 담은 **무거운 공장**이라 앱 전체에 **하나**만 만들어요(`if (sessionFactory != null) return`, `synchronized`).
+
+설정 키:
+- `connection.url = jdbc:sqlite:students.db`: 프로젝트 폴더에 파일 DB.
+- `dialect`: SQLite식 SQL을 만들도록.
+- `hbm2ddl.auto = update`: 엔티티를 보고 **테이블을 자동 생성/수정**.
+- `show_sql = true`: Hibernate가 만든 SQL을 콘솔에 출력. 공부할 때 꼭 켜 두세요.
+- `addAnnotatedClass(Student.class)`: 엔티티 등록. 빠지면 "Student is not mapped" 에러.
+
+`shutdown()`은 앱 종료(`stop()`) 때 close.
+
+### 💻 Example: StudentRepository interface
+
+```java
+public interface StudentRepository {
+    Student save(Student student);
+    List<Student> findAll();
+    Optional<Student> findById(Long id);
+    Student update(Student student);
+    boolean deleteById(Long id);
+}
+```
+
+**🇰🇷 한글 해설**
+
+Repository 패턴 그대로예요. CRUD 다섯 개. `findById`가 **`Optional<Student>`**를 돌려줘요: "없을 수도 있음"을 null 대신 타입으로 표현(Week 10 Stream과 같이 나오는 Java 8 기능).
+
+### 💻 Example: HibernateStudentRepository (Session, Transaction, HQL)
+
+```java
+@Singleton
+public class HibernateStudentRepository implements StudentRepository {
+
+    private static final Logger logger = AppLogger.getLogger(InMemorySceneRepository.class);
+    private final SessionFactory sessionFactory;
+
+    // TODO: Inject SessionFactory via @Inject constructor
+    @Inject
+    public HibernateStudentRepository(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
+    }
+
+    @Override
+    public Student save(Student student) {
+        // TODO: Open Session, beginTransaction, session.save(student), tx.commit()
+        Transaction tx = null;
+        try(Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            session.save(student);
+            tx.commit();
+            logger.info("Saved student " + student);
+            return student;
+        }catch(Exception e) {
+            if(tx != null) {
+                tx.rollback();
+            }
+            logger.log(Level.SEVERE, "Error saving student " + student, e);
+            throw e;
+        }
+    }
+
+    @Override
+    public List<Student> findAll() {
+        // TODO: Open Session and query HQL "FROM Student"
+        try(Session session = sessionFactory.openSession()) {
+            List<Student> students = session.createQuery("FROM Student s ORDER By s.id ASC",
+                                                Student.class).list();
+            logger.info("Loaded " + students.size() + " student(s)");
+            return students;
+
+        }catch(Exception e) {
+            logger.log(Level.SEVERE, "Error loading students", e);
+            throw e;
+        }
+    }
+
+    @Override
+    public Optional<Student> findById(Long id) {
+        // TODO: Open Session and fetch by primary key using session.get(Student.class, id)
+        try(Session session = sessionFactory.openSession()) {
+            Student student = session.get(Student.class, id);
+            logger.info("Find Student ID = "+id+ " -> " + (student != null ? "FOUND" : "NOT FOUND"));
+            return Optional.ofNullable(student);
+        }catch(Exception e) {
+            logger.log(Level.SEVERE, "Error finding student with id = " + id, e);
+            throw e;
+        }
+    }
+
+    @Override
+    public Student update(Student student) {
+        // TODO: Open Session, beginTransaction, session.update(student), tx.commit()
+        Transaction tx = null;
+        try(Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            session.update(student);
+            tx.commit();
+            logger.info("Updated student " + student);
+            return student;
+        }catch(Exception e) {
+            if(tx != null) {
+                tx.rollback();
+            }
+            logger.log(Level.SEVERE, "Error updating student " + student, e);
+            throw e;
+        }
+    }
+
+    @Override
+    public boolean deleteById(Long id) {
+        // TODO: Open Session, beginTransaction, find by id, session.delete(existing), tx.commit()
+        Transaction tx = null;
+        try(Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            Student existingStudent = session.get(Student.class, id);
+            if(existingStudent == null) { return false; }
+            session.delete(existingStudent);
+            tx.commit();
+            logger.info("Deleted student " + id);
+            return true;
+        }catch(Exception e) {
+            if(tx != null) {
+                tx.rollback();
+            }
+            logger.log(Level.SEVERE, "Error deleting student with id = " + id, e);
+            throw e;
+        }
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+모든 메서드가 같은 틀이에요. 시험에 쓰라고 나오면 이 순서를 그대로 쓰면 돼요.
+
+```java
+Transaction tx = null;
+try (Session session = sessionFactory.openSession()) {   // 1. 세션 열기 (자동 close)
+    tx = session.beginTransaction();                    // 2. 트랜잭션 시작
+    session.save(student);                              // 3. 작업
+    tx.commit();                                        // 4. 확정
+} catch (Exception e) {
+    if (tx != null) tx.rollback();                      // 실패하면 되돌리기
+    throw e;
+}
+```
+
+- 읽기(`findAll`, `findById`)는 데이터를 안 바꿔서 트랜잭션 없이 세션만.
+- `createQuery("FROM Student s ORDER BY s.id ASC", Student.class)`: **HQL**. 테이블 이름(`students`)이 아니라 **클래스 이름(`Student`)**과 필드 이름을 써요. SQL과 헷갈리는 시험 포인트!
+- `session.get(Student.class, id)`: 기본키로 하나. 없으면 null → `Optional.ofNullable`.
+- 삭제: 먼저 `get`으로 찾고 `delete(existing)`.
+- 클래스에 `@Singleton`이 붙어 있고 생성자는 `@Inject`로 `SessionFactory`를 받아요.
+
+### 💻 Example: AppModule (toInstance and @Provides SessionFactory)
+
+```java
+public class AppModule extends AbstractModule {
+
+    private static final Logger logger = AppLogger.getLogger(InMemorySceneRepository.class);
+    private final Stage stage;
+
+    public AppModule(Stage stage) {
+        this.stage = stage;
+    }
+
+    @Override
+    protected void configure() {
+        // TODO: Bind Stage.class to instance, SceneRepository to InMemorySceneRepository,
+        //       and StudentRepository to HibernateStudentRepository
+        logger.info("Configuring Guice DI Bindings.");
+        bind(Stage.class).toInstance(stage);
+        bind(SceneRepository.class).to(InMemorySceneRepository.class).in(Singleton.class);
+        bind(StudentRepository.class).to(HibernateStudentRepository.class).in(Singleton.class);
+    }
+
+    // TODO: Add @Provides @Singleton method returning SessionFactory
+    @Provides
+    @Singleton
+    public SessionFactory provideSessionFactory() {
+        return HibernateUtil.buildSessionFactory();
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+Guice 바인딩 3종 세트가 다 나와요.
+
+1. `bind(Stage.class).toInstance(stage)`: **이미 있는 객체**(JavaFX가 준 Stage)를 그대로. (Week 7은 `@Provides`로 같은 일을 했어요.)
+2. `bind(인터페이스).to(구현).in(Singleton.class)`: 보통 방식.
+3. `@Provides @Singleton SessionFactory provideSessionFactory()`: 만드는 과정이 복잡한 객체는 메서드로.
+
+### 💻 Example: SceneRepository and SceneName
+
+```java
+@Singleton
+public class InMemorySceneRepository implements SceneRepository {
+
+    // TODO: Store scenes in a Map<SceneName, Scene> and implement getScene / addScene
+    private static final Logger logger = AppLogger.getLogger(InMemorySceneRepository.class);
+    private final Map<SceneName, Scene> scenes = new EnumMap<>(SceneName.class);
+
+    @Override
+    public Scene getScene(SceneName name) {
+
+        logger.info("Switching scene " + name);
+        return scenes.get(name);
+    }
+
+    @Override
+    public void addScene(SceneName name, Scene scene) {
+
+        scenes.put(name, scene);
+        logger.info("Registering scene " + name);
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+화면(Scene) 4개를 시작할 때 **미리 다 만들어** `EnumMap<SceneName, Scene>`에 넣어 두고, 버튼을 누르면 `stage.setScene(scenes.get(SceneName.SCENE1))`처럼 꺼내 써요. 문자열 대신 **enum**을 키로 써서 오타가 컴파일 에러로 잡혀요. 장점: 전환이 빠르고 입력값이 유지됨. 단점: 화면이 많으면 메모리를 많이 씀.
+
+### 💻 Example: HelloApplication (init, start, stop)
+
+```java
+public class HelloApplication extends Application {
+
+    private static final Logger logger = AppLogger.getLogger(InMemorySceneRepository.class);
+
+    @Override
+    public void init() {
+        // TODO: Initialize AppLogger
+        AppLogger.init();
+        logger.info("Application Initializing.....");
+    }
+
+    @Override
+    public void start(Stage stage) throws IOException {
+        // TODO:
+        // 1. Create Guice Injector with AppModule(stage)
+        // 2. Get SceneRepository from injector
+        // 3. Load all 4 FXML views using FXMLLoader + loader.setControllerFactory(injector::getInstance)
+        // 4. Show SceneName.MAIN at 90% screen size using ScreenSizeUtil
+        Injector injector = Guice.createInjector(new AppModule(stage));
+        SceneRepository sceneRepository = injector.getInstance(SceneRepository.class);
+
+        sceneRepository.addScene(SceneName.MAIN, loadScene(injector, "main-view.fxml"));
+        sceneRepository.addScene(SceneName.SCENE1, loadScene(injector, "view-one.fxml"));
+        sceneRepository.addScene(SceneName.SCENE2, loadScene(injector, "view-two.fxml"));
+        sceneRepository.addScene(SceneName.SCENE3, loadScene(injector, "view-three.fxml"));
+
+        stage.setTitle("Student Managemenet System");
+        ScreenSizeUtil.applySceneWithNinetyPercentScreen(stage, sceneRepository.getScene(SceneName.MAIN));
+        stage.show();
+    }
+
+    private Scene loadScene(Injector injector, String fxmlFile) throws IOException {
+
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(fxmlFile));
+        fxmlLoader.setControllerFactory(injector::getInstance);
+        return new Scene(fxmlLoader.load());
+    }
+
+    @Override
+    public void stop() {
+        // TODO: Shut down HibernateUtil and AppLogger
+        logger.info("Application Stopping.....");
+        HibernateUtil.shutdown();
+        AppLogger.shutdown();
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+JavaFX 생명주기 세 메서드가 다 있어요(시험 단골).
+
+- `init()`: `start()` 전에, **JavaFX 스레드가 아닌** 곳에서 불려요. 그래서 여기서는 화면을 만들지 않고 로거만 준비.
+- `start(Stage)`: Injector 생성 → FXML 4개 로드해서 SceneRepository에 등록 → MAIN 표시.
+- `stop()`: 창을 닫을 때. `HibernateUtil.shutdown()`으로 DB 연결 정리.
+
+`loadScene`에서 `setControllerFactory(injector::getInstance)` 덕분에 4개 컨트롤러가 모두 같은 Stage, 같은 저장소(Singleton)를 받아요.
+
+### 💻 Example: ViewOneController (validate and save)
+
+```java
+public class ViewOneController {
+
+    private static final Logger logger = AppLogger.getLogger(InMemorySceneRepository.class);
+
+    private final Stage stage;
+    private final SceneRepository sceneRepository;
+    private final StudentRepository studentRepository;
+
+    @FXML private TextField txtName;
+    @FXML private TextField txtEmail;
+    @FXML private TextField txtAge;
+    @FXML private Label lblMessage;
+
+    @Inject
+    public ViewOneController(Stage stage,
+                             SceneRepository sceneRepository,
+                             StudentRepository studentRepository) {
+        this.stage = stage;
+        this.sceneRepository = sceneRepository;
+        this.studentRepository = studentRepository;
+    }
+
+    @FXML
+    private void handleSaveStudent() {
+        String name = txtName.getText() != null ? txtName.getText().trim() : "";
+        String email = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
+        String ageText = txtAge.getText() != null ? txtAge.getText().trim() : "";
+
+        if (name.isEmpty() || email.isEmpty() || ageText.isEmpty()) {
+            lblMessage.setText("All fields are required.");
+            return;
+        }
+
+        int age;
+        try {
+            age = Integer.parseInt(ageText);
+            if(age < 0 || age > 100) {
+                lblMessage.setText("Age must be between 0 and 100.");
+                return;
+            }
+        } catch (NumberFormatException ex) {
+            lblMessage.setText("Age must be a valid number.");
+            return;
+        }
+
+        // TODO: Create Student entity, call studentRepository.save(student), and display generated ID
+        try{
+                Student student = new Student(name, email.toLowerCase(), age);
+                studentRepository.save(student);
+                lblMessage.setText("Student has been saved successfully.");
+                txtName.clear();
+                txtEmail.clear();
+                txtAge.clear();
+        }catch(Exception ex){
+            logger.log(Level.WARNING, "Failed to save student", ex);
+            lblMessage.setText("Database Error : Email may already exist.");
+        }
+    }
+
+    @FXML
+    private void handleClearForm() {
+        txtName.clear();
+        txtEmail.clear();
+        txtAge.clear();
+        lblMessage.setText("");
+    }
+
+    @FXML
+    private void handleBack() {
+        lblMessage.setText("");
+        ScreenSizeUtil.applySceneWithNinetyPercentScreen(stage, sceneRepository.getScene(SceneName.MAIN));
+    }
+
+    @FXML
+    private void handleClose() {
+        stage.close();
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+입력 검증 순서가 좋은 예예요: 빈칸 확인 → `parseInt`(NumberFormatException 잡기) → 범위 확인 → 저장(DB 예외 잡기). 실패할 때마다 `return`으로 일찍 끝내요(guard clause). 이메일은 `toLowerCase()`로 저장해서 대소문자만 다른 중복도 unique 제약에 걸리게 해요.
 
 
 ---

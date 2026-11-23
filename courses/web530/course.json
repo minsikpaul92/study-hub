@@ -185,6 +185,28 @@
       ],
       "notes": "notes/week-08.md",
       "toy": "week08"
+    },
+    {
+      "n": 9,
+      "title": "Expo Router in Practice",
+      "topics": [
+        "동적 경로",
+        "탭 안 스택",
+        "Jotai 장바구니"
+      ],
+      "notes": "notes/week-09.md",
+      "toy": "week09"
+    },
+    {
+      "n": 10,
+      "title": "Firebase: Firestore REST + Auth",
+      "topics": [
+        "Firestore CRUD",
+        "Firebase Auth",
+        "보안 규칙"
+      ],
+      "notes": "notes/week-10.md",
+      "toy": "week10"
     }
   ]
 }

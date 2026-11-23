@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 9 샘플 코드: WK_9_ReadAndWriteJSON (CSV + JSON 저장, Guice @Named) · APD545</title><meta name="description" content="Week 9 샘플 코드: WK_9_ReadAndWriteJSON (CSV + JSON 저장, Guice @Named) · APD545">
+<script>(function(){var t='dark';try{t=localStorage.getItem('studyhub-theme')||'dark';}catch(e){}document.documentElement.dataset.theme=t;})();</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../../assets/site.css?v=eafba866">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head><body>
+<header class="topbar"><div class="in">
+<a class="brand" href="../../../index.html">study<span>-hub</span></a>
+<nav class="crumbs"><span>/</span><a href="../../../c/apd545/index.html">APD545</a><span>/</span><a href="../../../c/apd545/materials.html">자료</a><span>/</span><span>Week 9 샘플 코드: WK_9_ReadAndWriteJSON (CSV + JSON 저장, Guice @Named)</span></nav><div class="spacer"></div><button class="iconbtn toc-toggle" id="toc-toggle" aria-label="목차">☰ 목차</button>
+<button class="iconbtn" id="theme" aria-label="테마 바꾸기">🌙<span class="t"> 다크</span></button>
+</div></header>
+<div class="doc"><nav class="toc" aria-label="목차"><div class="t">목차</div><ol><li class="l2"><a href="#project-structure">Project Structure</a></li><li class="l2"><a href="#example-student-model">Example: Student model</a></li><li class="l2"><a href="#example-istudentrepository">Example: IStudentRepository</a></li><li class="l2"><a href="#example-filestudentrepository-csv-with-bufferedreader-and-bufferedwriter">Example: FileStudentRepository (CSV with BufferedReader and BufferedWriter)</a></li><li class="l2"><a href="#example-jsonstudentrepository-jackson-objectmapper">Example: JsonStudentRepository (Jackson ObjectMapper)</a></li><li class="l2"><a href="#example-appmodule-named-bindings">Example: AppModule (@Named bindings)</a></li><li class="l2"><a href="#example-studentservice-validation-two-repositories">Example: StudentService (validation + two repositories)</a></li><li class="l2"><a href="#example-studentcontroller">Example: StudentController</a></li><li class="l2"><a href="#example-helloapplication">Example: HelloApplication</a></li><li class="l2"><a href="#example-module-infojava">Example: module-info.java</a></li><li class="l2"><a href="#example-student-viewfxml-buttons">Example: student-view.fxml (buttons)</a></li></ol></nav>
+<article class="md"><p>Source: &lt;APD545 Week 9 교수님 샘플 코드 WK_9_ReadAndWriteJSON (Blackboard In-class examples), 주요 파일 발췌. import 문은 생략&gt;</p>
+<h1 id="week-9-샘플-코드-wk_9_readandwritejson-csv-json-저장-guice-named">Week 9 샘플 코드: WK_9_ReadAndWriteJSON (CSV + JSON 저장, Guice @Named) <a class="anchor" aria-label="링크" href="#week-9-샘플-코드-wk_9_readandwritejson-csv-json-저장-guice-named">#</a></h1>
+<h2 id="project-structure">Project Structure <a class="anchor" aria-label="링크" href="#project-structure">#</a></h2>
+<pre class="hl"><code class="language-text">src/main/java/ca/senecacollege/application/
+  wk_9_readandwritejson/  HelloApplication.java, Launcher.java
+  di/                     AppModule.java
+  models/                 Student.java
+  repositories/           IStudentRepository, FileStudentRepository (CSV), JsonStudentRepository (Jackson)
+  services/               StudentService.java
+  controllers/            StudentController.java
+src/main/resources/.../student-view.fxml  (TableView + TextField 3개 + 버튼 7개)
+pom.xml: javafx-controls, javafx-fxml 21.0.6, guice 7.0.0, jackson-databind 2.19.2
+</code></pre>
+<h2 id="example-student-model">Example: Student model <a class="anchor" aria-label="링크" href="#example-student-model">#</a></h2>
+<pre class="hl"><code class="language-java"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Student</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Student</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Student</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getId</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setId</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setName</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getAge</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setAge</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="example-istudentrepository">Example: IStudentRepository <a class="anchor" aria-label="링크" href="#example-istudentrepository">#</a></h2>
+<pre class="hl"><code class="language-java"><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">IStudentRepository</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">loadStudents</span><span class="p">(</span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">saveStudents</span><span class="p">(</span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="n">students</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="example-filestudentrepository-csv-with-bufferedreader-and-bufferedwriter">Example: FileStudentRepository (CSV with BufferedReader and BufferedWriter) <a class="anchor" aria-label="링크" href="#example-filestudentrepository-csv-with-bufferedreader-and-bufferedwriter">#</a></h2>
+<pre class="hl"><code class="language-java"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">FileStudentRepository</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">IStudentRepository</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">loadStudents</span><span class="p">(</span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="n">students</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">file</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="k">return</span><span class="w"> </span><span class="n">students</span><span class="p">;}</span>
+
+<span class="w">        </span><span class="k">try</span><span class="p">(</span><span class="n">BufferedReader</span><span class="w"> </span><span class="n">br</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BufferedReader</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">FileReader</span><span class="p">(</span><span class="n">file</span><span class="p">)))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">String</span><span class="w"> </span><span class="n">line</span><span class="p">;</span>
+<span class="w">            </span><span class="k">while</span><span class="p">((</span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">br</span><span class="p">.</span><span class="na">readLine</span><span class="p">())</span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">){</span>
+<span class="w">                </span><span class="c1">//Split the comma-separated values</span>
+<span class="w">                </span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">split</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="na">split</span><span class="p">(</span><span class="s">","</span><span class="p">);</span>
+<span class="w">                </span><span class="k">if</span><span class="p">(</span><span class="n">split</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">3</span><span class="p">){</span>
+<span class="w">                    </span><span class="n">students</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Student</span><span class="p">(</span><span class="n">split</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">,</span><span class="n">split</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span><span class="p">,</span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">split</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span><span class="p">)));</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span><span class="k">catch</span><span class="p">(</span><span class="n">IOException</span><span class="w"> </span><span class="n">ex</span><span class="p">){</span><span class="n">ex</span><span class="p">.</span><span class="na">printStackTrace</span><span class="p">();}</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">students</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">saveStudents</span><span class="p">(</span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="n">students</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">file</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="k">return</span><span class="p">;}</span>
+
+<span class="w">        </span><span class="k">try</span><span class="p">(</span><span class="n">BufferedWriter</span><span class="w"> </span><span class="n">bw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BufferedWriter</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">FileWriter</span><span class="p">(</span><span class="n">file</span><span class="p">))){</span>
+
+<span class="w">            </span><span class="k">for</span><span class="p">(</span><span class="n">Student</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">students</span><span class="p">){</span>
+<span class="w">                </span><span class="c1">//Manually construct the csv like format</span>
+<span class="w">                </span><span class="n">bw</span><span class="p">.</span><span class="na">write</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="na">getId</span><span class="p">()</span><span class="o">+</span><span class="s">","</span><span class="o">+</span><span class="n">s</span><span class="p">.</span><span class="na">getName</span><span class="p">()</span><span class="o">+</span><span class="s">","</span><span class="o">+</span><span class="n">s</span><span class="p">.</span><span class="na">getAge</span><span class="p">());</span>
+<span class="w">                </span><span class="n">bw</span><span class="p">.</span><span class="na">newLine</span><span class="p">();</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span><span class="k">catch</span><span class="p">(</span><span class="n">IOException</span><span class="w"> </span><span class="n">ex</span><span class="p">){</span><span class="n">ex</span><span class="p">.</span><span class="na">printStackTrace</span><span class="p">();}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="example-jsonstudentrepository-jackson-objectmapper">Example: JsonStudentRepository (Jackson ObjectMapper) <a class="anchor" aria-label="링크" href="#example-jsonstudentrepository-jackson-objectmapper">#</a></h2>
+<pre class="hl"><code class="language-java"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">JsonStudentRepository</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">IStudentRepository</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">//the core class in Jackson for reading/writting JSON</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="w"> </span><span class="n">mapper</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">JsonStudentRepository</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">mapper</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="p">();</span>
+<span class="w">        </span><span class="c1">//Enable pretty printing so the JSON is readable in a text editor</span>
+<span class="w">        </span><span class="n">mapper</span><span class="p">.</span><span class="na">enable</span><span class="p">(</span><span class="n">SerializationFeature</span><span class="p">.</span><span class="na">INDENT_OUTPUT</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">loadStudents</span><span class="p">(</span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">file</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">file</span><span class="p">.</span><span class="na">exists</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();}</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">mapper</span><span class="p">.</span><span class="na">readValue</span><span class="p">(</span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TypeReference</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{});</span>
+
+
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">saveStudents</span><span class="p">(</span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="n">students</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">file</span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">mapper</span><span class="p">.</span><span class="na">writeValue</span><span class="p">(</span><span class="n">file</span><span class="p">,</span><span class="n">students</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="example-appmodule-named-bindings">Example: AppModule (@Named bindings) <a class="anchor" aria-label="링크" href="#example-appmodule-named-bindings">#</a></h2>
+<pre class="hl"><code class="language-java"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">AppModule</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">AbstractModule</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">protected</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">configure</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">        </span><span class="n">bind</span><span class="p">(</span><span class="n">IStudentRepository</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="w">                </span><span class="p">.</span><span class="na">annotatedWith</span><span class="p">(</span><span class="n">Names</span><span class="p">.</span><span class="na">named</span><span class="p">(</span><span class="s">"csv"</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">to</span><span class="p">(</span><span class="n">FileStudentRepository</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">bind</span><span class="p">(</span><span class="n">IStudentRepository</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="w">                </span><span class="p">.</span><span class="na">annotatedWith</span><span class="p">(</span><span class="n">Names</span><span class="p">.</span><span class="na">named</span><span class="p">(</span><span class="s">"json"</span><span class="p">))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">to</span><span class="p">(</span><span class="n">JsonStudentRepository</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="example-studentservice-validation-two-repositories">Example: StudentService (validation + two repositories) <a class="anchor" aria-label="링크" href="#example-studentservice-validation-two-repositories">#</a></h2>
+<pre class="hl"><code class="language-java"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StudentService</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">IStudentRepository</span><span class="w"> </span><span class="n">csvRepo</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">IStudentRepository</span><span class="w"> </span><span class="n">jsonRepo</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Inject</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">StudentService</span><span class="p">(</span><span class="nd">@Named</span><span class="p">(</span><span class="s">"csv"</span><span class="p">)</span><span class="n">IStudentRepository</span><span class="w"> </span><span class="n">csvRepo</span><span class="p">,</span>
+<span class="w">                          </span><span class="nd">@Named</span><span class="p">(</span><span class="s">"json"</span><span class="p">)</span><span class="n">IStudentRepository</span><span class="w"> </span><span class="n">jsonRepo</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">csvRepo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">csvRepo</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">jsonRepo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">jsonRepo</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">validateStudent</span><span class="p">(</span><span class="n">Student</span><span class="w"> </span><span class="n">student</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">student</span><span class="p">.</span><span class="na">getName</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">student</span><span class="p">.</span><span class="na">getName</span><span class="p">().</span><span class="na">trim</span><span class="p">().</span><span class="na">isEmpty</span><span class="p">()){</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"Student name cannot be empty"</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">student</span><span class="p">.</span><span class="na">getAge</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">16</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">student</span><span class="p">.</span><span class="na">getAge</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100</span><span class="p">){</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"Student age must be between 16 and 100"</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">saveToCSV</span><span class="p">(</span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="n">students</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">         </span><span class="n">csvRepo</span><span class="p">.</span><span class="na">saveStudents</span><span class="p">(</span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="n">students</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">loadFromCSV</span><span class="p">(</span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">csvRepo</span><span class="p">.</span><span class="na">loadStudents</span><span class="p">(</span><span class="n">file</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">loadFromJSON</span><span class="p">(</span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">jsonRepo</span><span class="p">.</span><span class="na">loadStudents</span><span class="p">(</span><span class="n">file</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">saveToJSON</span><span class="p">(</span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="n">students</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">jsonRepo</span><span class="p">.</span><span class="na">saveStudents</span><span class="p">(</span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="n">students</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="example-studentcontroller">Example: StudentController <a class="anchor" aria-label="링크" href="#example-studentcontroller">#</a></h2>
+<pre class="hl"><code class="language-java"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">StudentController</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">TableColumn</span><span class="o">&lt;</span><span class="n">Student</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">colAge</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">TableColumn</span><span class="o">&lt;</span><span class="n">Student</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">colId</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">TableColumn</span><span class="o">&lt;</span><span class="n">Student</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">colName</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">TableView</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tableView</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">TextField</span><span class="w"> </span><span class="n">txtAge</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">TextField</span><span class="w"> </span><span class="n">txtId</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">TextField</span><span class="w"> </span><span class="n">txtName</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">ObservableList</span><span class="o">&lt;</span><span class="n">Student</span><span class="o">&gt;</span><span class="w"> </span><span class="n">studentList</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">File</span><span class="w"> </span><span class="n">currentFile</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">StudentService</span><span class="w"> </span><span class="n">studentService</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Inject</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">StudentController</span><span class="p">(</span><span class="n">StudentService</span><span class="w"> </span><span class="n">studentService</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">studentService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">studentService</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">initialize</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">studentList</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">FXCollections</span><span class="p">.</span><span class="na">observableArrayList</span><span class="p">();</span>
+<span class="w">        </span><span class="n">tableView</span><span class="p">.</span><span class="na">setItems</span><span class="p">(</span><span class="n">studentList</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">colId</span><span class="p">.</span><span class="na">setCellValueFactory</span><span class="p">(</span>
+<span class="w">                </span><span class="n">data</span><span class="o">-&gt;</span><span class="k">new</span><span class="w"> </span><span class="n">javafx</span><span class="p">.</span><span class="na">beans</span><span class="p">.</span><span class="na">property</span><span class="p">.</span><span class="na">SimpleStringProperty</span>
+<span class="w">                        </span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="na">getValue</span><span class="p">().</span><span class="na">getId</span><span class="p">()));</span>
+<span class="w">        </span><span class="n">colName</span><span class="p">.</span><span class="na">setCellValueFactory</span><span class="p">(</span>
+<span class="w">                </span><span class="n">data</span><span class="o">-&gt;</span><span class="k">new</span><span class="w"> </span><span class="n">javafx</span><span class="p">.</span><span class="na">beans</span><span class="p">.</span><span class="na">property</span><span class="p">.</span><span class="na">SimpleStringProperty</span>
+<span class="w">                        </span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="na">getValue</span><span class="p">().</span><span class="na">getName</span><span class="p">()));</span>
+
+<span class="w">        </span><span class="n">colAge</span><span class="p">.</span><span class="na">setCellValueFactory</span><span class="p">(</span>
+<span class="w">                </span><span class="n">data</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">javafx</span><span class="p">.</span><span class="na">beans</span><span class="p">.</span><span class="na">property</span><span class="p">.</span><span class="na">SimpleIntegerProperty</span><span class="p">(</span>
+<span class="w">                        </span><span class="n">data</span><span class="p">.</span><span class="na">getValue</span><span class="p">().</span><span class="na">getAge</span><span class="p">()).</span><span class="na">asObject</span><span class="p">());</span>
+
+<span class="w">        </span><span class="n">tableView</span><span class="p">.</span><span class="na">getSelectionModel</span><span class="p">().</span><span class="na">selectedItemProperty</span><span class="p">().</span><span class="na">addListener</span><span class="p">((</span><span class="n">obs</span><span class="p">,</span><span class="w"> </span><span class="n">oldVal</span><span class="p">,</span><span class="w"> </span><span class="n">newVal</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">            </span><span class="k">if</span><span class="p">(</span><span class="n">newVal</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">txtId</span><span class="p">.</span><span class="na">setText</span><span class="p">(</span><span class="n">newVal</span><span class="p">.</span><span class="na">getId</span><span class="p">());</span>
+<span class="w">                </span><span class="n">txtName</span><span class="p">.</span><span class="na">setText</span><span class="p">(</span><span class="n">newVal</span><span class="p">.</span><span class="na">getName</span><span class="p">());</span>
+<span class="w">                </span><span class="n">txtAge</span><span class="p">.</span><span class="na">setText</span><span class="p">(</span><span class="n">String</span><span class="p">.</span><span class="na">valueOf</span><span class="p">(</span><span class="n">newVal</span><span class="p">.</span><span class="na">getAge</span><span class="p">()));</span>
+<span class="w">            </span><span class="p">}</span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">clearFields</span><span class="p">();</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">addStudent</span><span class="p">(</span><span class="n">ActionEvent</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="p">{</span>
+<span class="w">            </span><span class="n">Student</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w">  </span><span class="n">Student</span><span class="p">(</span><span class="n">txtId</span><span class="p">.</span><span class="na">getText</span><span class="p">(),</span>
+<span class="w">                                        </span><span class="n">txtName</span><span class="p">.</span><span class="na">getText</span><span class="p">(),</span>
+<span class="w">                                        </span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">txtAge</span><span class="p">.</span><span class="na">getText</span><span class="p">()));</span>
+
+<span class="w">            </span><span class="n">studentService</span><span class="p">.</span><span class="na">validateStudent</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+<span class="w">            </span><span class="n">studentList</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+<span class="w">            </span><span class="n">clearFields</span><span class="p">();</span>
+<span class="w">            </span><span class="n">tableView</span><span class="p">.</span><span class="na">refresh</span><span class="p">();</span>
+<span class="w">        </span><span class="p">}</span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">){</span><span class="n">showError</span><span class="p">(</span><span class="s">"Age must be a valid Number"</span><span class="p">);}</span>
+<span class="w">        </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">IllegalArgumentException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="n">showError</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());}</span>
+
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">deleteStudent</span><span class="p">(</span><span class="n">ActionEvent</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">        </span><span class="n">Student</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tableView</span><span class="p">.</span><span class="na">getSelectionModel</span><span class="p">().</span><span class="na">getSelectedItem</span><span class="p">();</span>
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">selected</span><span class="o">!=</span><span class="kc">null</span><span class="p">){</span>
+<span class="w">            </span><span class="n">studentList</span><span class="p">.</span><span class="na">remove</span><span class="p">(</span><span class="n">selected</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">loadStudentJSON</span><span class="p">(</span><span class="n">ActionEvent</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="p">{</span>
+<span class="w">            </span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chooseFile</span><span class="p">(</span><span class="s">"Open Student File (JSON)"</span><span class="p">,</span><span class="s">"*.json"</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="p">(</span><span class="n">file</span><span class="o">!=</span><span class="kc">null</span><span class="p">){</span>
+
+<span class="w">                </span><span class="n">studentList</span><span class="p">.</span><span class="na">setAll</span><span class="p">(</span><span class="n">studentService</span><span class="p">.</span><span class="na">loadFromJSON</span><span class="p">(</span><span class="n">file</span><span class="p">));</span>
+<span class="w">                </span><span class="n">clearFields</span><span class="p">();</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">){</span><span class="n">showError</span><span class="p">(</span><span class="s">"Error Loading JSON: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">loadStudents</span><span class="p">(</span><span class="n">ActionEvent</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="p">{</span>
+<span class="w">            </span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chooseFile</span><span class="p">(</span><span class="s">"Open Student File (CSV)"</span><span class="p">,</span><span class="s">"*.csv"</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="p">(</span><span class="n">file</span><span class="o">!=</span><span class="kc">null</span><span class="p">){</span>
+<span class="w">                </span><span class="n">currentFile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">file</span><span class="p">;</span>
+<span class="w">                </span><span class="n">studentList</span><span class="p">.</span><span class="na">setAll</span><span class="p">(</span><span class="n">studentService</span><span class="p">.</span><span class="na">loadFromCSV</span><span class="p">(</span><span class="n">file</span><span class="p">));</span>
+<span class="w">                </span><span class="n">clearFields</span><span class="p">();</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">){</span><span class="n">showError</span><span class="p">(</span><span class="s">"Error Loading CSV: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">saveStudentJSON</span><span class="p">(</span><span class="n">ActionEvent</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="p">{</span>
+<span class="w">            </span><span class="n">File</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chooseSaveFile</span><span class="p">(</span><span class="s">"Save Student JSON File (Json)"</span><span class="p">,</span><span class="s">"*.json"</span><span class="p">,</span><span class="s">"student.json"</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="p">(</span><span class="n">file</span><span class="o">!=</span><span class="kc">null</span><span class="p">){</span>
+<span class="w">                </span><span class="n">studentService</span><span class="p">.</span><span class="na">saveToJSON</span><span class="p">(</span><span class="n">file</span><span class="p">,</span><span class="n">studentList</span><span class="p">);</span>
+
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">){</span><span class="n">showError</span><span class="p">(</span><span class="s">"Error Saving JSON: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">saveStudents</span><span class="p">(</span><span class="n">ActionEvent</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="p">(</span><span class="n">currentFile</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">currentFile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chooseSaveFile</span><span class="p">(</span><span class="s">"Save Student CSV File (CSV)"</span><span class="p">,</span><span class="w"> </span><span class="s">"*.csv"</span><span class="p">,</span><span class="w"> </span><span class="s">"student.csv"</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">if</span><span class="p">(</span><span class="n">currentFile</span><span class="o">!=</span><span class="kc">null</span><span class="p">){</span>
+<span class="w">                </span><span class="n">studentService</span><span class="p">.</span><span class="na">saveToCSV</span><span class="p">(</span><span class="n">currentFile</span><span class="p">,</span><span class="n">studentList</span><span class="p">);</span>
+
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">e</span><span class="p">){</span><span class="n">showError</span><span class="p">(</span><span class="s">"Error Saving CSV: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@FXML</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">updateStudent</span><span class="p">(</span><span class="n">ActionEvent</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">        </span><span class="n">Student</span><span class="w"> </span><span class="n">selected</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">tableView</span><span class="p">.</span><span class="na">getSelectionModel</span><span class="p">().</span><span class="na">getSelectedItem</span><span class="p">();</span>
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">selected</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">try</span><span class="p">{</span>
+<span class="w">                </span><span class="c1">//create a temporary student to valideate the rules</span>
+<span class="w">                </span><span class="n">Student</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Student</span><span class="p">(</span><span class="n">txtId</span><span class="p">.</span><span class="na">getText</span><span class="p">(),</span><span class="n">txtName</span><span class="p">.</span><span class="na">getText</span><span class="p">(),</span><span class="n">Integer</span><span class="p">.</span><span class="na">parseInt</span><span class="p">(</span><span class="n">txtAge</span><span class="p">.</span><span class="na">getText</span><span class="p">()));</span>
+<span class="w">                </span><span class="n">studentService</span><span class="p">.</span><span class="na">validateStudent</span><span class="p">(</span><span class="n">temp</span><span class="p">);</span>
+
+<span class="w">                </span><span class="n">selected</span><span class="p">.</span><span class="na">setId</span><span class="p">(</span><span class="n">temp</span><span class="p">.</span><span class="na">getId</span><span class="p">());</span>
+<span class="w">                </span><span class="n">selected</span><span class="p">.</span><span class="na">setName</span><span class="p">(</span><span class="n">temp</span><span class="p">.</span><span class="na">getName</span><span class="p">());</span>
+<span class="w">                </span><span class="n">selected</span><span class="p">.</span><span class="na">setAge</span><span class="p">(</span><span class="n">temp</span><span class="p">.</span><span class="na">getAge</span><span class="p">());</span>
+
+<span class="w">                </span><span class="n">tableView</span><span class="p">.</span><span class="na">refresh</span><span class="p">();</span>
+<span class="w">                </span><span class="n">clearFields</span><span class="p">();</span>
+<span class="w">            </span><span class="p">}</span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">NumberFormatException</span><span class="w"> </span><span class="n">e</span><span class="p">){</span><span class="n">showError</span><span class="p">(</span><span class="s">"Age must be a valid Number"</span><span class="p">);}</span>
+<span class="w">            </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">IllegalArgumentException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="n">showError</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">//Helper Functions</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">clearFields</span><span class="p">(){</span>
+<span class="w">        </span><span class="n">txtId</span><span class="p">.</span><span class="na">clear</span><span class="p">();</span>
+<span class="w">        </span><span class="n">txtName</span><span class="p">.</span><span class="na">clear</span><span class="p">();</span>
+<span class="w">        </span><span class="n">txtAge</span><span class="p">.</span><span class="na">clear</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">showError</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">message</span><span class="p">){</span>
+<span class="w">        </span><span class="n">Alert</span><span class="w"> </span><span class="n">alert</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Alert</span><span class="p">(</span><span class="n">Alert</span><span class="p">.</span><span class="na">AlertType</span><span class="p">.</span><span class="na">ERROR</span><span class="p">);</span>
+<span class="w">        </span><span class="n">alert</span><span class="p">.</span><span class="na">setTitle</span><span class="p">(</span><span class="s">"Input Error"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">alert</span><span class="p">.</span><span class="na">setContentText</span><span class="p">(</span><span class="n">message</span><span class="p">);</span>
+<span class="w">        </span><span class="n">alert</span><span class="p">.</span><span class="na">showAndWait</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">File</span><span class="w"> </span><span class="nf">chooseFile</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">extension</span><span class="p">){</span>
+<span class="w">        </span><span class="n">FileChooser</span><span class="w"> </span><span class="n">fileChooser</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FileChooser</span><span class="p">();</span>
+<span class="w">        </span><span class="n">fileChooser</span><span class="p">.</span><span class="na">setTitle</span><span class="p">(</span><span class="n">title</span><span class="p">);</span>
+<span class="w">        </span><span class="n">fileChooser</span><span class="p">.</span><span class="na">getExtensionFilters</span><span class="p">().</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">FileChooser</span><span class="p">.</span><span class="na">ExtensionFilter</span><span class="p">(</span><span class="n">extension</span><span class="o">+</span><span class="s">" Files"</span><span class="p">,</span><span class="w"> </span><span class="n">extension</span><span class="p">));</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">fileChooser</span><span class="p">.</span><span class="na">showOpenDialog</span><span class="p">(</span><span class="n">tableView</span><span class="p">.</span><span class="na">getScene</span><span class="p">().</span><span class="na">getWindow</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">File</span><span class="w"> </span><span class="nf">chooseSaveFile</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">extension</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">defaultName</span><span class="p">){</span>
+<span class="w">        </span><span class="n">FileChooser</span><span class="w"> </span><span class="n">fileChooser</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FileChooser</span><span class="p">();</span>
+<span class="w">        </span><span class="n">fileChooser</span><span class="p">.</span><span class="na">setTitle</span><span class="p">(</span><span class="n">title</span><span class="p">);</span>
+<span class="w">        </span><span class="n">fileChooser</span><span class="p">.</span><span class="na">getExtensionFilters</span><span class="p">().</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">FileChooser</span><span class="p">.</span><span class="na">ExtensionFilter</span><span class="p">(</span><span class="n">extension</span><span class="o">+</span><span class="s">" Files"</span><span class="p">,</span><span class="w"> </span><span class="n">extension</span><span class="p">));</span>
+<span class="w">        </span><span class="n">fileChooser</span><span class="p">.</span><span class="na">setInitialFileName</span><span class="p">(</span><span class="n">defaultName</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">fileChooser</span><span class="p">.</span><span class="na">showSaveDialog</span><span class="p">(</span><span class="n">tableView</span><span class="p">.</span><span class="na">getScene</span><span class="p">().</span><span class="na">getWindow</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="example-helloapplication">Example: HelloApplication <a class="anchor" aria-label="링크" href="#example-helloapplication">#</a></h2>
+<pre class="hl"><code class="language-java"><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">HelloApplication</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Application</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="n">Stage</span><span class="w"> </span><span class="n">stage</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">IOException</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Injector</span><span class="w"> </span><span class="n">injector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Guice</span><span class="p">.</span><span class="na">createInjector</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">AppModule</span><span class="p">());</span>
+
+<span class="w">        </span><span class="n">FXMLLoader</span><span class="w"> </span><span class="n">fxmlLoader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FXMLLoader</span><span class="p">(</span><span class="n">HelloApplication</span><span class="p">.</span><span class="na">class</span><span class="p">.</span><span class="na">getResource</span><span class="p">(</span><span class="s">"student-view.fxml"</span><span class="p">));</span>
+<span class="w">        </span><span class="n">fxmlLoader</span><span class="p">.</span><span class="na">setControllerFactory</span><span class="p">(</span><span class="n">injector</span><span class="p">::</span><span class="n">getInstance</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">Scene</span><span class="w"> </span><span class="n">scene</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Scene</span><span class="p">(</span><span class="n">fxmlLoader</span><span class="p">.</span><span class="na">load</span><span class="p">());</span>
+<span class="w">        </span><span class="n">stage</span><span class="p">.</span><span class="na">setTitle</span><span class="p">(</span><span class="s">"JavaDx CRUD with File Chooser, JSON, CSV and DI"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">stage</span><span class="p">.</span><span class="na">setScene</span><span class="p">(</span><span class="n">scene</span><span class="p">);</span>
+<span class="w">        </span><span class="n">stage</span><span class="p">.</span><span class="na">show</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="example-module-infojava">Example: module-info.java <a class="anchor" aria-label="링크" href="#example-module-infojava">#</a></h2>
+<pre class="hl"><code class="language-java"><span class="kd">module</span> <span class="nc">ca</span><span class="p">.</span><span class="na">senecacollege</span><span class="p">.</span><span class="na">application</span><span class="p">.</span><span class="na">wk_9_readandwritejson</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">requires</span><span class="w"> </span><span class="n">javafx</span><span class="p">.</span><span class="na">controls</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">requires</span><span class="w"> </span><span class="n">javafx</span><span class="p">.</span><span class="na">fxml</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">requires</span><span class="w"> </span><span class="n">com</span><span class="p">.</span><span class="na">google</span><span class="p">.</span><span class="na">common</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">requires</span><span class="w"> </span><span class="n">com</span><span class="p">.</span><span class="na">fasterxml</span><span class="p">.</span><span class="na">jackson</span><span class="p">.</span><span class="na">databind</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">requires</span><span class="w"> </span><span class="n">com</span><span class="p">.</span><span class="na">google</span><span class="p">.</span><span class="na">guice</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">opens</span><span class="w"> </span><span class="n">ca</span><span class="p">.</span><span class="na">senecacollege</span><span class="p">.</span><span class="na">application</span><span class="p">.</span><span class="na">wk_9_readandwritejson</span><span class="w"> </span><span class="kd">to</span><span class="w"> </span><span class="n">javafx</span><span class="p">.</span><span class="na">fxml</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">exports</span><span class="w"> </span><span class="n">ca</span><span class="p">.</span><span class="na">senecacollege</span><span class="p">.</span><span class="na">application</span><span class="p">.</span><span class="na">wk_9_readandwritejson</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">exports</span><span class="w"> </span><span class="n">ca</span><span class="p">.</span><span class="na">senecacollege</span><span class="p">.</span><span class="na">application</span><span class="p">.</span><span class="na">controllers</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">opens</span><span class="w"> </span><span class="n">ca</span><span class="p">.</span><span class="na">senecacollege</span><span class="p">.</span><span class="na">application</span><span class="p">.</span><span class="na">controllers</span><span class="w"> </span><span class="kd">to</span><span class="w"> </span><span class="n">javafx</span><span class="p">.</span><span class="na">fxml</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">exports</span><span class="w"> </span><span class="n">ca</span><span class="p">.</span><span class="na">senecacollege</span><span class="p">.</span><span class="na">application</span><span class="p">.</span><span class="na">repositories</span><span class="w"> </span><span class="kd">to</span><span class="w"> </span><span class="n">com</span><span class="p">.</span><span class="na">google</span><span class="p">.</span><span class="na">guice</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">exports</span><span class="w"> </span><span class="n">ca</span><span class="p">.</span><span class="na">senecacollege</span><span class="p">.</span><span class="na">application</span><span class="p">.</span><span class="na">services</span><span class="w"> </span><span class="kd">to</span><span class="w"> </span><span class="n">com</span><span class="p">.</span><span class="na">google</span><span class="p">.</span><span class="na">guice</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">opens</span><span class="w"> </span><span class="n">ca</span><span class="p">.</span><span class="na">senecacollege</span><span class="p">.</span><span class="na">application</span><span class="p">.</span><span class="na">models</span><span class="w"> </span><span class="kd">to</span><span class="w"> </span><span class="n">com</span><span class="p">.</span><span class="na">fasterxml</span><span class="p">.</span><span class="na">jackson</span><span class="p">.</span><span class="na">databind</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+<h2 id="example-student-viewfxml-buttons">Example: student-view.fxml (buttons) <a class="anchor" aria-label="링크" href="#example-student-viewfxml-buttons">#</a></h2>
+<pre class="hl"><code class="language-xml"><span class="nt">&lt;Button</span><span class="w"> </span><span class="na">onAction=</span><span class="s">"#addStudent"</span><span class="w"> </span><span class="na">prefHeight=</span><span class="s">"30.0"</span><span class="w"> </span><span class="na">prefWidth=</span><span class="s">"120.0"</span><span class="w"> </span><span class="na">text=</span><span class="s">"Add"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;Button</span><span class="w"> </span><span class="na">onAction=</span><span class="s">"#updateStudent"</span><span class="w"> </span><span class="na">prefHeight=</span><span class="s">"30.0"</span><span class="w"> </span><span class="na">prefWidth=</span><span class="s">"120.0"</span><span class="w"> </span><span class="na">text=</span><span class="s">"Update"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;Button</span><span class="w"> </span><span class="na">onAction=</span><span class="s">"#deleteStudent"</span><span class="w"> </span><span class="na">prefHeight=</span><span class="s">"30.0"</span><span class="w"> </span><span class="na">prefWidth=</span><span class="s">"120.0"</span><span class="w"> </span><span class="na">text=</span><span class="s">"Delete"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;Button</span><span class="w"> </span><span class="na">onAction=</span><span class="s">"#loadStudents"</span><span class="w"> </span><span class="na">prefHeight=</span><span class="s">"30.0"</span><span class="w"> </span><span class="na">prefWidth=</span><span class="s">"120.0"</span><span class="w"> </span><span class="na">text=</span><span class="s">"Load CSV"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;Button</span><span class="w"> </span><span class="na">onAction=</span><span class="s">"#saveStudents"</span><span class="w"> </span><span class="na">prefHeight=</span><span class="s">"30.0"</span><span class="w"> </span><span class="na">prefWidth=</span><span class="s">"120.0"</span><span class="w"> </span><span class="na">text=</span><span class="s">"Save CSV"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;Button</span><span class="w"> </span><span class="na">mnemonicParsing=</span><span class="s">"false"</span><span class="w"> </span><span class="na">onAction=</span><span class="s">"#saveStudentJSON"</span><span class="w"> </span><span class="na">prefHeight=</span><span class="s">"30.0"</span><span class="w"> </span><span class="na">prefWidth=</span><span class="s">"120.0"</span><span class="w"> </span><span class="na">text=</span><span class="s">"Save XML"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;Button</span><span class="w"> </span><span class="na">mnemonicParsing=</span><span class="s">"false"</span><span class="w"> </span><span class="na">onAction=</span><span class="s">"#loadStudentJSON"</span><span class="w"> </span><span class="na">prefHeight=</span><span class="s">"30.0"</span><span class="w"> </span><span class="na">prefWidth=</span><span class="s">"120.0"</span><span class="w"> </span><span class="na">text=</span><span class="s">"Load XML"</span><span class="w"> </span><span class="nt">/&gt;</span>
+</code></pre>
+</article></div>
+<script>(function(){var links=[].slice.call(document.querySelectorAll('.toc a'));var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('active');});var a=map[e.target.id];if(a){a.classList.add('active');a.scrollIntoView({block:'nearest'});}}});},{rootMargin:'-70px 0px -75% 0px'});
+document.querySelectorAll('.md h2[id], .md h3[id]').forEach(function(h){io.observe(h);});})();</script>
+<script>
+(function(){var b=document.getElementById('theme');function lab(){var d=document.documentElement.dataset.theme==='dark';b.innerHTML=d?'☀️<span class="t"> 라이트</span>':'🌙<span class="t"> 다크</span>';b.title=d?'라이트 모드로':'다크 모드로';}lab();b.onclick=function(){var n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('studyhub-theme',n);}catch(e){}lab();};
+var t=document.getElementById('toc-toggle'),toc=document.querySelector('.toc');if(t&&toc){t.onclick=function(){toc.classList.toggle('open');};toc.addEventListener('click',function(e){if(e.target.closest('a'))toc.classList.remove('open');});}
+document.querySelectorAll('.md pre').forEach(function(p){var c=document.createElement('button');c.className='copy';c.textContent='복사';c.onclick=function(){navigator.clipboard.writeText(p.querySelector('code').innerText).then(function(){c.textContent='복사됨';setTimeout(function(){c.textContent='복사';},1200);});};p.appendChild(c);});
+})();
+</script>
+<script src="../../../assets/sync.js?v=eafba866"></script><script src="../../../assets/timer.js?v=eafba866"></script><script src="../../../assets/snack.js?v=eafba866"></script><script src="../../../assets/resume.js?v=eafba866"></script>
+</body></html>

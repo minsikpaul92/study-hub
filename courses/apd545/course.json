@@ -44,6 +44,13 @@
         7,
         8
       ]
+    },
+    {
+      "id": "quiz6",
+      "title": "Quiz 6 (11월 27일 금)",
+      "weeks": [
+        9
+      ]
     }
   ],
   "mock_exams": [

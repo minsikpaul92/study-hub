@@ -20,7 +20,7 @@
 <p>Before writing code, you need to set up a backend project in the Firebase Console.</p>
 <ol>
 <li>Go to the <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console</a> and sign in with your Google account.</li>
-<li>Click <strong>Create a new Firebase Project</strong>, enter a name (e.g., <code>Product-Shop-App</code>), accept the Firebase terms, and click <strong>Continue</strong>.</li>
+<li>Click <strong>Get started by setting up a Firebase project</strong> (if you already have a project, the button says <strong>Create a new Firebase project</strong>), enter a name (e.g., <code>Product-Shop-App</code>), accept the Firebase terms, and click <strong>Continue</strong>.</li>
 <li>Choose whether to enable AI assistance (recommended) and click <strong>Continue</strong>.</li>
 <li>Choose whether to enable Google Analytics (you can experiment with this later, for now turn it off) and click <strong>Continue</strong>.</li>
 <li>Once your project is ready, click <strong>Continue</strong> to open your project dashboard.</li>
@@ -32,15 +32,17 @@
 <li>Under <strong>Your apps</strong>, click <strong>Web (<code>&lt;/&gt;</code>)</strong>.</li>
 <li>Enter an app nickname (e.g., <code>Expo Shop App</code>) and click <strong>Register app</strong>. You do not need to set up Firebase Hosting.</li>
 <li>Firebase will provide a <code>firebaseConfig</code> object containing API keys. <strong>Copy this information or keep it open; you will need it shortly.</strong></li>
+<li>Click <strong>Continue to console</strong>.</li>
 </ol>
 <h2 id="2-set-up-cloud-firestore">2. Set Up Cloud Firestore <a class="anchor" aria-label="링크" href="#2-set-up-cloud-firestore">#</a></h2>
 <p>Cloud Firestore is a flexible, scalable NoSQL cloud database. Let's initialize it and add some product data.</p>
 <ol>
-<li>In the left-hand menu of the Firebase Console, navigate to <strong>Database and storage</strong> &gt; <strong>Firestore</strong>.</li>
+<li>In the left-hand menu of the Firebase Console, navigate to <strong>Databases &amp; Storage</strong> &gt; <strong>Firestore</strong>.</li>
 <li>Click <strong>Create database</strong>.</li>
 <li>Select <strong>Standard edition</strong> and click <strong>Next</strong>.</li>
-<li>Select a location closest to your users and click <strong>Next</strong>. <em>There are no Canadian locations available, so choose United States.</em></li>
-<li>Choose <strong>Start in test mode</strong> so you can easily read/write data during development. Click <strong>Create</strong>.</li>
+<li>Leave the database ID as <code>(default)</code>, because the REST URLs below use that name. Select a location closest to your users and click <strong>Next</strong>. <em>There are no Canadian locations available, so choose United States.</em></li>
+<li>Choose <strong>Start in test mode</strong> so you can easily read/write data during development. Click <strong>Next</strong>.</li>
+<li>Leave <strong>Scheduled backups</strong> off. Backups need the paid Blaze plan, so ignore the <strong>Upgrade project</strong> link. Click <strong>Create</strong>.</li>
 </ol>
 <h3 id="add-a-products-collection">Add a Products Collection <a class="anchor" aria-label="링크" href="#add-a-products-collection">#</a></h3>
 <ol>
@@ -48,9 +50,11 @@
 <li>Add a document with an <strong>Auto-ID</strong> and add the fields for a product:
 <ul>
 <li><code>name</code> (string): e.g., &quot;Wireless Noise-Canceling Headphones&quot;</li>
-<li><code>price</code> (number): e.g., <code>299.99</code></li>
+<li><code>price</code> (double, a number with decimals): e.g., <code>299.99</code></li>
+<li><code>description</code> (string): e.g., &quot;Immersive sound with premium comfort and long battery life.&quot;</li>
 </ul>
 </li>
+<li>Click <strong>Save</strong>, then click <strong>Add document</strong> to add a few more products the same way, with the same three fields. Your products from last week's lab are a good start.</li>
 </ol>
 <h2 id="3-integrate-firebase-into-your-expo-router-app">3. Integrate Firebase into your Expo Router App <a class="anchor" aria-label="링크" href="#3-integrate-firebase-into-your-expo-router-app">#</a></h2>
 <p>This tutorial assumes you have already completed the <a href="https://seneca-ictoer.github.io/WEB530/H-Expo/expo-router" target="_blank" rel="noopener">Expo Router example</a>. You will build upon this example.</p>
@@ -60,7 +64,7 @@
 <pre class="hl"><code class="language-text">// Store project metadata for endpoint interpolation
 export const firebaseConfig = {
   projectId: 'YOUR_PROJECT_ID',
-  apiKey: 'YOUR_WEB_API_KEY', // Found in Project Settings &gt; General
+  apiKey: 'YOUR_WEB_API_KEY', // Found in Settings &gt; General
 };
 
 // Base REST path targeting document root resources
@@ -75,6 +79,7 @@ export interface Product {
   id: string;
   name: string;
   price: number;
+  description: string;
 }
 
 // 1. Core atom holding the current array of products
@@ -94,6 +99,7 @@ export const fetchProductsAtom = atom(null, async (get, set) =&gt; {
           name: doc.fields.name?.stringValue || 'Unknown Product',
           // Handles both integer and float formats from Firestore REST endpoints
           price: parseFloat(doc.fields.price?.doubleValue || doc.fields.price?.integerValue || '0'),
+          description: doc.fields.description?.stringValue || '',
         };
       });
 
@@ -356,12 +362,12 @@ const styles = StyleSheet.create({
   secondaryButtonText: { color: '#007AFF', fontSize: 16, fontWeight: '600' },
 });
 </code></pre>
+<p>💡 <code>Alert.alert</code> does nothing in the browser preview. If you test on the web and a sign-in fails (wrong password, a password under 6 characters, an email that already has an account), the screen just stays as it is. Test sign-in errors on your phone, or add a <code>console.log</code> next to each <code>Alert.alert</code> and watch the browser console.</p>
 <p><strong>Listening to Auth State with Jotai in Expo Router</strong></p>
 <p>When working over the native REST API, there is no automatic continuous background connection tracking session changes. Instead, we use a shared global Jotai atom state container to watch our token.</p>
-<p>Update your root layout context file <code>app/_layout.tsx</code> to intercept changes to the global atom state dynamically:</p>
+<p>Update your root layout context file <code>app/_layout.tsx</code> to intercept changes to the global atom state dynamically. Replace the whole file with the code below. It is the template's root layout with three additions: the Jotai and router imports, the redirect logic in <code>RootLayoutNav</code>, and the <code>auth</code> screen in the <code>&lt;Stack&gt;</code>.</p>
 <pre class="hl"><code class="language-text">import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import 'react-native-reanimated';
@@ -377,7 +383,7 @@ export {
 
 export const unstable_settings = {
   // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(tabs)',
+  anchor: '(tabs)',
 };
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.

@@ -292,11 +292,11 @@
 <pre class="hl"><code class="language-jsx"><span class="nx">git</span><span class="w"> </span><span class="o">--</span><span class="nx">version</span>
 </code></pre>
 <p>If the response is something other than <code>git version 2.x.x</code> then you must install Git:</p>
-<p>a) If you're on a Mac and already running <a href="https://brew.sh/" target="_blank" rel="noopener">Homebrew</a>, you can install it with:</p>
+<p>a) If you're on a Mac and already running <a href="https://brew.sh" target="_blank" rel="noopener">Homebrew</a>, you can install it with:</p>
 <pre class="hl"><code class="language-jsx"><span class="nx">brew</span><span class="w"> </span><span class="nx">install</span><span class="w"> </span><span class="nx">git</span>
 </code></pre>
 <p>…or the equivalent command if you're already using a package manager on Windows or Linux.</p>
-<p>b) Otherwise you can download and install Git <a href="https://git-scm.com/" target="_blank" rel="noopener">from the official website</a>.</p>
+<p>b) Otherwise you can download and install Git <a href="https://git-scm.com" target="_blank" rel="noopener">from the official website</a>.</p>
 <p>Then configure your <a href="https://docs.github.com/en/get-started/getting-started-with-git/setting-your-username-in-git#setting-your-git-username-for-every-repository-on-your-computer" target="_blank" rel="noopener">name</a> and <a href="https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address#setting-your-email-address-for-every-repository-on-your-computer" target="_blank" rel="noopener">email</a>, which will be “stamped” into any commits you make with these terminal commands:</p>
 <pre class="hl"><code class="language-jsx"><span class="nx">git</span><span class="w"> </span><span class="nx">config</span><span class="w"> </span><span class="o">--</span><span class="nb">global</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="s2">"YOUR_NAME"</span>
 <span class="nx">git</span><span class="w"> </span><span class="nx">config</span><span class="w"> </span><span class="o">--</span><span class="nb">global</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">email</span><span class="w"> </span><span class="s2">"YOUR_EMAIL"</span>
@@ -326,7 +326,7 @@
 <li>👀 <strong>Moving Beyond Expo Snack</strong>: Snack은 연습장으로는 최고지만 실제 앱에는 한계가 있어요.</li>
 <li>👀 <strong>How Expo Works: The Managed Workflow</strong>: 이 수업은 Managed Workflow를 써요.</li>
 <li>👀 <strong>How Expo Works: The Managed Workflow › The Magic of Expo Go</strong>: <code>npx expo start</code>를 하면 컴퓨터가 앱 전체를 빌드하는 게 아니라 Metro라는 번들러를 켜요.</li>
-<li>👀 <strong>Creating a New Expo Project</strong>: npx create-expo-app myapp --template blank # 1.</li>
+<li>👀 <strong>Creating a New Expo Project</strong>: npx create-expo-app@latest myapp --template blank@sdk-58 # 1.</li>
 <li>👀 <strong>Running Your New App</strong>: 폰에서 Expo Go로 QR 찍기(추천). 아니면 iOS 시뮬레이터(Mac만) 또는 Android 에뮬레이터.</li>
 <li>👀 <strong>Modifying the App</strong>: App.js를 고치면 돼요(Snack과 똑같이).</li>
 </ul>
@@ -429,11 +429,11 @@
 <ol>
 <li>Start VS Code.</li>
 <li>Choose <code>File</code>, <code>Open Folder...</code>. It is recommended you choose an empty folder however you will create a new folder for your application in the next step.</li>
-<li>Type <code>npx create-expo-app myapp --template blank</code> (where <code>myapp</code> refers to the name of the application folder you want to create).</li>
+<li>Type <code>npx create-expo-app@latest myapp --template blank@sdk-58</code> (where <code>myapp</code> refers to the name of the application folder you want to create).</li>
 </ol>
 <ul>
 <li><code>Ok to proceed? (y)</code> - You may be asked to install packages, press <code>y</code> or <code>ENTER</code> to install the packages and proceed.</li>
-<li><code>Select an Expo SDK version</code> - Choose <code>For learning with Expo Go (SDK 54)</code>.</li>
+<li><code>@sdk-58</code> picks Expo SDK 58, the version the Expo Go app in the App Store and Google Play runs. Expo Go can only open projects made for its own SDK version.</li>
 <li>The installation may take a minute or two to complete.</li>
 </ul>
 <ol start="4">
@@ -450,12 +450,12 @@
 <code>npm install --save-dev @expo/ngrok@^4.1.0</code></p>
 <div class="ko"><p><strong>🇰🇷 한글 해설</strong></p>
 <p><strong>명령어 3개만 기억</strong> (실습 필수)</p>
-<pre class="hl"><code class="language-bash">npx<span class="w"> </span>create-expo-app<span class="w"> </span>myapp<span class="w"> </span>--template<span class="w"> </span>blank<span class="w">   </span><span class="c1"># 1. 새 프로젝트 (SDK 54 선택)</span>
+<pre class="hl"><code class="language-bash">npx<span class="w"> </span>create-expo-app@latest<span class="w"> </span>myapp<span class="w"> </span>--template<span class="w"> </span>blank@sdk-58<span class="w">   </span><span class="c1"># 1. 새 프로젝트 (Expo Go와 같은 SDK 58)</span>
 <span class="nb">cd</span><span class="w"> </span>myapp<span class="w">                                       </span><span class="c1"># 2. 폴더로 이동</span>
 npx<span class="w"> </span>expo<span class="w"> </span>start<span class="w"> </span>--tunnel<span class="w">                        </span><span class="c1"># 3. 개발 서버 실행 (QR 코드 나옴)</span>
 </code></pre>
 <ul>
-<li><code>--template blank</code>: 빈 템플릿(App.js 하나). Expo Router 버전은 아래에서 <code>--template tabs</code>.</li>
+<li><code>--template blank@sdk-58</code>: 빈 템플릿(App.js 하나)을 <strong>SDK 58</strong>로. Expo Go 앱은 자기 SDK 버전 프로젝트만 열 수 있어서 버전을 꼭 맞춰요(2026년 11월 코스노트 업데이트, 예전엔 SDK 54를 고르는 질문이 나왔어요). Expo Router 버전은 아래에서 <code>--template tabs@sdk-58</code>.</li>
 <li><code>--tunnel</code>: 학교 Wi-Fi처럼 폰과 컴퓨터가 같은 네트워크로 바로 연결이 안 될 때 <strong>인터넷 터널</strong>로 연결.</li>
 <li><strong>ngrok 에러</strong>가 나면 원문에 있는 두 줄로 직접 설치.</li>
 </ul>
@@ -1605,7 +1605,7 @@ install the latest version by going to (<a href="https://expo.dev/go" target="_b
 <li>👀 <strong>Core Concepts &amp; File Conventions › 4. Dynamic Routes: <code>[id].tsx</code></strong>: 대괄호 = 값이 바뀌는 자리. <code>app/profile/[id].tsx</code> 하나로 <code>/profile/123</code>, <code>/profile/steve</code> 모두 처리.</li>
 <li>👀 <strong>Structural Visualization: Layouts vs. Screens</strong>: 파일 트리가 실제 화면 구조로 어떻게 바뀌는지 보는 부분.</li>
 <li>👀 <strong>Structural Visualization: Layouts vs. Screens › Example Directory Architecture</strong>: 읽는 연습 (시험에 &quot;이 파일의 경로는?&quot;이 나올 수 있어요)</li>
-<li>👀 <strong>Setting Up Expo Router</strong>: Week 8 앞부분과 같은데 템플릿만 다름: <code>npx create-expo-app@latest MyRouterApp --template tabs</code>.</li>
+<li>👀 <strong>Setting Up Expo Router</strong>: Week 8 앞부분과 같은데 템플릿만 다름: <code>npx create-expo-app@latest MyRouterApp --template tabs@sdk-58</code>.</li>
 <li>👀 <strong>Running Your New App</strong>: 실행 방법은 위 Expo 노트와 같아요(Expo Go로 QR).</li>
 <li>👀 <strong>Understanding the Default File Architecture</strong>: <code>(tabs)/_layout.tsx</code>: 아래 탭 바 설정.</li>
 <li>👀 <strong>Begin implementing a Product Shop application</strong>: 여기부터 Product Shop 앱을 단계별로 만들어요: 탭 설정 → 설정 화면 → Jotai로 상품 목록 → 상품 목록 화면 → <code>[id]</code> 상세 화면 → 탭 안 Stack으로 고치기.</li>
@@ -1620,6 +1620,7 @@ install the latest version by going to (<a href="https://expo.dev/go" target="_b
 <li>👀 <strong>Resolving the Issues: Building a Tab-Nested Stack › Step 2: Create the Products Stack Layout</strong>: <code>(tabs)/products/_layout.tsx</code> 해설</li>
 <li>👀 <strong>Resolving the Issues: Building a Tab-Nested Stack › Step 3: Update the Root Tabs Layout</strong>: <code>(tabs)/_layout.tsx</code> 수정</li>
 <li>👀 <strong>Resolving the Issues: Building a Tab-Nested Stack › Step 4: Fix Relative Links</strong>: 링크 주소를 새 구조에 맞게 <code>/products/${item.id}</code> 로.</li>
+<li>👀 <strong>Resolving the Issues: Building a Tab-Nested Stack › Step 5: Redirect the Root Path</strong>: (2026년 11월 코스노트에 새로 생긴 단계) 목록을 <code>app/(tabs)/products/index.tsx</code>로 옮기면 주소가 <code>/products</code>가 되고, <code>/</code>에 맞는 파일이 없어져요.</li>
 <li>👀 <strong>Summary: What You Learned › 1. File-Based Routing with Expo Router</strong>: 파일 트리 = 화면 구조. <code>_layout.tsx</code>가 틀, <code>(tabs)</code> 같은 괄호 폴더는 경로에 안 나옴.</li>
 <li>👀 <strong>Summary: What You Learned › 2. State Splitting with Jotai</strong>: 상품 데이터를 화면 안 배열이 아니라 atom(전역) 에 두고 목록과 상세 화면이 같이 읽어요.</li>
 <li>👀 <strong>Summary: What You Learned › 3. Dynamic Screen Rendering</strong>: <code>[id].tsx</code> 하나가 모든 상품 상세를 담당, 값은 <code>useLocalSearchParams</code>.</li>
@@ -1727,11 +1728,11 @@ install the latest version by going to (<a href="https://expo.dev/go" target="_b
 <ol>
 <li>Start VS Code.</li>
 <li>Choose <code>File</code>, <code>Open Folder...</code>. It is recommended you choose an empty folder however you will create a new folder for your application in the next step.</li>
-<li>Create a project with Router included: <code>npx create-expo-app@latest MyRouterApp --template tabs</code> (where <code>MyRouterApp</code> refers to the name of the application folder you want to create).</li>
+<li>Create a project with Router included: <code>npx create-expo-app@latest MyRouterApp --template tabs@sdk-58</code> (where <code>MyRouterApp</code> refers to the name of the application folder you want to create).</li>
 </ol>
 <ul>
 <li><code>Ok to proceed? (y)</code> - You may be asked to install packages, press <code>y</code> or <code>ENTER</code> to install the packages and proceed.</li>
-<li><code>Select an Expo SDK version</code> - Choose <code>For learning with Expo Go (SDK 54)</code>.</li>
+<li><code>@sdk-58</code> picks Expo SDK 58, the version the Expo Go app in the App Store and Google Play runs. Expo Go can only open projects made for its own SDK version, and the steps below are written for the SDK 58 tabs template.</li>
 <li>The installation may take a minute or two to complete.</li>
 </ul>
 <ol start="4">
@@ -1747,7 +1748,7 @@ install the latest version by going to (<a href="https://expo.dev/go" target="_b
 <code>npm install -g @expo/ngrok@4.1.0</code>
 <code>npm install --save-dev @expo/ngrok@^4.1.0</code></p>
 <div class="ko"><p><strong>🇰🇷 한글 해설</strong></p>
-<p>Week 8 앞부분과 같은데 템플릿만 다름: <strong><code>npx create-expo-app@latest MyRouterApp --template tabs</code></strong>. <code>tabs</code> 템플릿에 Expo Router가 이미 들어 있어요.</p>
+<p>Week 8 앞부분과 같은데 템플릿만 다름: <strong><code>npx create-expo-app@latest MyRouterApp --template tabs@sdk-58</code></strong>. <code>tabs</code> 템플릿에 Expo Router가 이미 들어 있어요.</p>
 </div><h3 id="running-your-new-app-1">📘 Running Your New App <a class="anchor" aria-label="링크" href="#running-your-new-app-1">#</a></h3>
 <p>You can run your app in several ways:</p>
 <ul>
@@ -1767,6 +1768,7 @@ install the latest version by going to (<a href="https://expo.dev/go" target="_b
 <p>💡 If you receive an error that Expo Go needs to be updated on your device,
 it may be that the version available in the store is outdated. You can manually
 install the latest version by going to (<a href="https://expo.dev/go" target="_blank" rel="noopener">https://expo.dev/go</a>).</p>
+<p>💡 To run the app in a web browser, press <code>w</code> in the terminal. If the page appears but nothing responds when you click, open <code>app.json</code>, find the <code>&quot;web&quot;</code> section and change <code>&quot;output&quot;: &quot;server&quot;</code> to <code>&quot;output&quot;: &quot;single&quot;</code>, then stop the server (<code>Ctrl+C</code>) and start it again.</p>
 <div class="ko"><p><strong>🇰🇷 한글 해설</strong></p>
 <p>실행 방법은 위 Expo 노트와 같아요(Expo Go로 QR).</p>
 </div><h3 id="understanding-the-default-file-architecture">📘 Understanding the Default File Architecture <a class="anchor" aria-label="링크" href="#understanding-the-default-file-architecture">#</a></h3>
@@ -1812,15 +1814,34 @@ install the latest version by going to (<a href="https://expo.dev/go" target="_b
 <span class="w">  </span><span class="na">name</span><span class="o">=</span><span class="s">"settings"</span>
 <span class="w">  </span><span class="na">options</span><span class="o">=</span><span class="p">{{</span>
 <span class="w">    </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'Settings'</span><span class="p">,</span>
-<span class="w">    </span><span class="nx">tabBarIcon</span><span class="o">:</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">color</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">TabBarIcon</span><span class="w"> </span><span class="na">name</span><span class="o">=</span><span class="s">"cog"</span><span class="w"> </span><span class="na">color</span><span class="o">=</span><span class="p">{</span><span class="nx">color</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;,</span>
+<span class="w">    </span><span class="nx">tabBarIcon</span><span class="o">:</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">color</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">SymbolView</span>
+<span class="w">        </span><span class="na">name</span><span class="o">=</span><span class="p">{{</span><span class="w"> </span><span class="nx">ios</span><span class="o">:</span><span class="w"> </span><span class="s1">'gearshape.fill'</span><span class="p">,</span><span class="w"> </span><span class="nx">android</span><span class="o">:</span><span class="w"> </span><span class="s1">'settings'</span><span class="p">,</span><span class="w"> </span><span class="nx">web</span><span class="o">:</span><span class="w"> </span><span class="s1">'settings'</span><span class="w"> </span><span class="p">}}</span>
+<span class="w">        </span><span class="na">tintColor</span><span class="o">=</span><span class="p">{</span><span class="nx">color</span><span class="p">}</span>
+<span class="w">        </span><span class="na">size</span><span class="o">=</span><span class="p">{</span><span class="mf">28</span><span class="p">}</span>
+<span class="w">      </span><span class="p">/&gt;</span>
+<span class="w">    </span><span class="p">),</span>
 <span class="w">  </span><span class="p">}}</span>
 <span class="p">/&gt;</span>
 </code></pre>
+<p>💡 <code>SymbolView</code> (from <code>expo-symbols</code>, already imported at the top of the file) shows each platform's own icon set, so it takes one icon name per platform: an SF Symbol name for iOS, and a Material Symbols name for Android and the web. Material names use underscores, like <code>shopping_cart</code>.</p>
 <ol start="9">
 <li>Locate the <code>&lt;Tabs.Screen&gt;</code> entry where <code>name=&quot;index&quot;</code>.</li>
-<li>Update the <code>title</code> to <code>Products</code> and swap out the <code>tabBarIcon</code> for a shopping cart icon.</li>
+<li>Replace that whole entry with the following, which changes the <code>title</code> to <code>Products</code> and the icon to a shopping cart. (It also drops the template's info button in the header, which we do not need.)</li>
 </ol>
-<pre class="hl"><code class="language-jsx"><span class="nx">tabBarIcon</span><span class="o">:</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">color</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">TabBarIcon</span><span class="w"> </span><span class="na">name</span><span class="o">=</span><span class="s">"shopping-cart"</span><span class="w"> </span><span class="na">color</span><span class="o">=</span><span class="p">{</span><span class="nx">color</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;;</span>
+<pre class="hl"><code class="language-jsx"><span class="p">&lt;</span><span class="nt">Tabs</span><span class="p">.</span><span class="na">Screen</span>
+<span class="w">  </span><span class="na">name</span><span class="o">=</span><span class="s">"index"</span>
+<span class="w">  </span><span class="na">options</span><span class="o">=</span><span class="p">{{</span>
+<span class="w">    </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'Products'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">tabBarIcon</span><span class="o">:</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">color</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">SymbolView</span>
+<span class="w">        </span><span class="na">name</span><span class="o">=</span><span class="p">{{</span><span class="w"> </span><span class="nx">ios</span><span class="o">:</span><span class="w"> </span><span class="s1">'cart.fill'</span><span class="p">,</span><span class="w"> </span><span class="nx">android</span><span class="o">:</span><span class="w"> </span><span class="s1">'shopping_cart'</span><span class="p">,</span><span class="w"> </span><span class="nx">web</span><span class="o">:</span><span class="w"> </span><span class="s1">'shopping_cart'</span><span class="w"> </span><span class="p">}}</span>
+<span class="w">        </span><span class="na">tintColor</span><span class="o">=</span><span class="p">{</span><span class="nx">color</span><span class="p">}</span>
+<span class="w">        </span><span class="na">size</span><span class="o">=</span><span class="p">{</span><span class="mf">28</span><span class="p">}</span>
+<span class="w">      </span><span class="p">/&gt;</span>
+<span class="w">    </span><span class="p">),</span>
+<span class="w">  </span><span class="p">}}</span>
+<span class="p">/&gt;</span>
 </code></pre>
 <div class="ko"><p><strong>🇰🇷 한글 해설</strong></p>
 <p><strong>두 번째 탭을 Settings로 바꾸기</strong></p>
@@ -2117,11 +2138,13 @@ To clean this up, we are going to modify our file architecture. We will introduc
 <p>Here is how our visual route tree will change:</p>
 <pre class="hl"><code class="language-jsx"><span class="nx">Before</span><span class="w"> </span><span class="p">(</span><span class="nx">Loose</span><span class="w"> </span><span class="nx">Root</span><span class="w"> </span><span class="nx">Files</span><span class="p">)</span><span class="o">:</span><span class="w">             </span><span class="nx">After</span><span class="w"> </span><span class="p">(</span><span class="nx">Nested</span><span class="w"> </span><span class="nx">Stack</span><span class="w"> </span><span class="nx">Layout</span><span class="p">)</span><span class="o">:</span>
 <span class="nx">app</span><span class="o">/</span><span class="w">                                   </span><span class="nx">app</span><span class="o">/</span>
-<span class="err">├──</span><span class="w"> </span><span class="p">(</span><span class="nx">tabs</span><span class="p">)</span><span class="o">/</span><span class="w">                            </span><span class="err">├──</span><span class="w"> </span><span class="p">(</span><span class="nx">tabs</span><span class="p">)</span><span class="o">/</span>
-<span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">tsx</span><span class="w">                      </span><span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">_layout</span><span class="p">.</span><span class="nx">tsx</span>
-<span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="nx">settings</span><span class="p">.</span><span class="nx">tsx</span><span class="w">                   </span><span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">tsx</span><span class="w">  </span><span class="o">&lt;--</span><span class="w"> </span><span class="p">(</span><span class="nx">Nested</span><span class="w"> </span><span class="nx">Stack</span><span class="w"> </span><span class="nx">Start</span><span class="p">)</span>
-<span class="err">└──</span><span class="w"> </span><span class="nx">product</span><span class="o">/</span><span class="w">                           </span><span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="p">[</span><span class="nx">id</span><span class="p">].</span><span class="nx">tsx</span><span class="w">   </span><span class="o">&lt;--</span><span class="w"> </span><span class="p">(</span><span class="nx">Pushed</span><span class="w"> </span><span class="nx">onto</span><span class="w"> </span><span class="nx">Stack</span><span class="p">)</span>
-<span class="w">    </span><span class="err">└──</span><span class="w"> </span><span class="p">[</span><span class="nx">id</span><span class="p">].</span><span class="nx">tsx</span><span class="w"> </span><span class="p">(</span><span class="nx">Tabs</span><span class="w"> </span><span class="nx">hidden</span><span class="p">)</span><span class="w">         </span><span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="nx">settings</span><span class="p">.</span><span class="nx">tsx</span>
+<span class="err">├──</span><span class="w"> </span><span class="p">(</span><span class="nx">tabs</span><span class="p">)</span><span class="o">/</span><span class="w">                            </span><span class="err">└──</span><span class="w"> </span><span class="p">(</span><span class="nx">tabs</span><span class="p">)</span><span class="o">/</span>
+<span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">tsx</span><span class="w">                          </span><span class="err">├──</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">tsx</span><span class="w">        </span><span class="o">&lt;--</span><span class="w"> </span><span class="p">(</span><span class="nx">Redirects</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="o">/</span><span class="nx">products</span><span class="p">)</span>
+<span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="nx">settings</span><span class="p">.</span><span class="nx">tsx</span><span class="w">                       </span><span class="err">├──</span><span class="w"> </span><span class="nx">products</span><span class="o">/</span>
+<span class="err">└──</span><span class="w"> </span><span class="nx">product</span><span class="o">/</span><span class="w">                               </span><span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">_layout</span><span class="p">.</span><span class="nx">tsx</span><span class="w">  </span><span class="o">&lt;--</span><span class="w"> </span><span class="p">(</span><span class="nx">Stack</span><span class="p">)</span>
+<span class="w">    </span><span class="err">└──</span><span class="w"> </span><span class="p">[</span><span class="nx">id</span><span class="p">].</span><span class="nx">tsx</span><span class="w"> </span><span class="p">(</span><span class="nx">Tabs</span><span class="w"> </span><span class="nx">hidden</span><span class="p">)</span><span class="w">             </span><span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">tsx</span><span class="w">    </span><span class="o">&lt;--</span><span class="w"> </span><span class="p">(</span><span class="nx">Nested</span><span class="w"> </span><span class="nx">Stack</span><span class="w"> </span><span class="nx">Start</span><span class="p">)</span>
+<span class="w">                                           </span><span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="p">[</span><span class="nx">id</span><span class="p">].</span><span class="nx">tsx</span><span class="w">     </span><span class="o">&lt;--</span><span class="w"> </span><span class="p">(</span><span class="nx">Pushed</span><span class="w"> </span><span class="nx">onto</span><span class="w"> </span><span class="nx">Stack</span><span class="p">)</span>
+<span class="w">                                           </span><span class="err">└──</span><span class="w"> </span><span class="nx">settings</span><span class="p">.</span><span class="nx">tsx</span>
 </code></pre>
 <div class="ko"><p><strong>🇰🇷 한글 해설</strong></p>
 <p>지금까지: 탭 2개, Jotai 전역 상품 목록, <code>[id]</code> 동적 상세 화면. 그런데 <strong>문제 2개</strong>가 있어요.</p>
@@ -2150,11 +2173,11 @@ To clean this up, we are going to modify our file architecture. We will introduc
 <p>Your updated <code>app/(tabs)/</code> directory should now look exactly like this:</p>
 <pre class="hl"><code class="language-jsx"><span class="nx">app</span><span class="o">/</span>
 <span class="err">└──</span><span class="w"> </span><span class="p">(</span><span class="nx">tabs</span><span class="p">)</span><span class="o">/</span>
-<span class="err">├──</span><span class="w"> </span><span class="nx">products</span><span class="o">/</span><span class="w">          </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">The</span><span class="w"> </span><span class="nx">nested</span><span class="w"> </span><span class="nx">Stack</span><span class="w"> </span><span class="nx">container</span><span class="w"> </span><span class="nx">folder</span>
-<span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">tsx</span><span class="w">      </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">The</span><span class="w"> </span><span class="nx">product</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="nx">grid</span><span class="w"> </span><span class="p">(</span><span class="nx">Main</span><span class="w"> </span><span class="nx">tab</span><span class="w"> </span><span class="nx">screen</span><span class="p">)</span>
-<span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="p">[</span><span class="nx">id</span><span class="p">].</span><span class="nx">tsx</span><span class="w">       </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">Dynamic</span><span class="w"> </span><span class="nx">product</span><span class="w"> </span><span class="nx">details</span><span class="w"> </span><span class="p">(</span><span class="nx">Pushes</span><span class="w"> </span><span class="nx">onto</span><span class="w"> </span><span class="nx">stack</span><span class="p">)</span>
-<span class="err">├──</span><span class="w"> </span><span class="nx">_layout</span><span class="p">.</span><span class="nx">tsx</span><span class="w">        </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">The</span><span class="w"> </span><span class="nb">global</span><span class="w"> </span><span class="nx">tab</span><span class="w"> </span><span class="nx">bar</span><span class="w"> </span><span class="nx">controller</span>
-<span class="err">└──</span><span class="w"> </span><span class="nx">settings</span><span class="p">.</span><span class="nx">tsx</span><span class="w">       </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">Standalone</span><span class="w"> </span><span class="nx">settings</span><span class="w"> </span><span class="nx">tab</span><span class="w"> </span><span class="nx">screen</span>
+<span class="w">    </span><span class="err">├──</span><span class="w"> </span><span class="nx">products</span><span class="o">/</span><span class="w">          </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">The</span><span class="w"> </span><span class="nx">nested</span><span class="w"> </span><span class="nx">Stack</span><span class="w"> </span><span class="nx">container</span><span class="w"> </span><span class="nx">folder</span>
+<span class="w">    </span><span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">tsx</span><span class="w">      </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">The</span><span class="w"> </span><span class="nx">product</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="nx">grid</span><span class="w"> </span><span class="p">(</span><span class="nx">Main</span><span class="w"> </span><span class="nx">tab</span><span class="w"> </span><span class="nx">screen</span><span class="p">)</span>
+<span class="w">    </span><span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="p">[</span><span class="nx">id</span><span class="p">].</span><span class="nx">tsx</span><span class="w">       </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">Dynamic</span><span class="w"> </span><span class="nx">product</span><span class="w"> </span><span class="nx">details</span><span class="w"> </span><span class="p">(</span><span class="nx">Pushes</span><span class="w"> </span><span class="nx">onto</span><span class="w"> </span><span class="nx">stack</span><span class="p">)</span>
+<span class="w">    </span><span class="err">├──</span><span class="w"> </span><span class="nx">_layout</span><span class="p">.</span><span class="nx">tsx</span><span class="w">        </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">The</span><span class="w"> </span><span class="nb">global</span><span class="w"> </span><span class="nx">tab</span><span class="w"> </span><span class="nx">bar</span><span class="w"> </span><span class="nx">controller</span>
+<span class="w">    </span><span class="err">└──</span><span class="w"> </span><span class="nx">settings</span><span class="p">.</span><span class="nx">tsx</span><span class="w">       </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">Standalone</span><span class="w"> </span><span class="nx">settings</span><span class="w"> </span><span class="nx">tab</span><span class="w"> </span><span class="nx">screen</span>
 </code></pre>
 <div class="ko"><p><strong>🇰🇷 한글 해설</strong></p>
 <p><strong>폴더 옮기기</strong></p>
@@ -2199,7 +2222,7 @@ To clean this up, we are going to modify our file architecture. We will introduc
 </ul>
 <p>Week 4의 <code>&lt;Stack.Navigator&gt;</code> + <code>&lt;Stack.Screen&gt;</code>과 똑같은 모양인데, <code>component=</code> 가 없어요. <strong>파일이 곧 컴포넌트</strong>니까요.</p>
 </div><h4 id="step-3-update-the-root-tabs-layout">📘 Step 3: Update the Root Tabs Layout <a class="anchor" aria-label="링크" href="#step-3-update-the-root-tabs-layout">#</a></h4>
-<p>Because we moved the root profile components into a subfolder, we must update our main tab controller file <code>app/(tabs)/_layout.tsx</code> so it targets the new folder directory name instead of the raw index file.</p>
+<p>Because we moved the product list into a subfolder, we must update our main tab controller file <code>app/(tabs)/_layout.tsx</code> so it targets the new folder directory name instead of the raw index file.</p>
 <ol>
 <li>Open <code>app/(tabs)/_layout.tsx</code>.</li>
 <li>Locate the first <code>&lt;Tabs.Screen&gt;</code> entry where <code>name=&quot;index&quot;</code>.</li>
@@ -2213,11 +2236,7 @@ To clean this up, we are going to modify our file architecture. We will introduc
 <span class="w">    </span><span class="nx">headerShown</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="c1">// Hides the outer tab header to prevent double-headers!</span>
 <span class="w">    </span><span class="nx">tabBarIcon</span><span class="o">:</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">color</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
 <span class="w">      </span><span class="p">&lt;</span><span class="nt">SymbolView</span>
-<span class="w">        </span><span class="na">name</span><span class="o">=</span><span class="p">{{</span>
-<span class="w">          </span><span class="nx">ios</span><span class="o">:</span><span class="w"> </span><span class="s1">'cart.fill'</span><span class="p">,</span>
-<span class="w">          </span><span class="nx">android</span><span class="o">:</span><span class="w"> </span><span class="s1">'shopping_cart'</span><span class="p">,</span>
-<span class="w">          </span><span class="nx">web</span><span class="o">:</span><span class="w"> </span><span class="s1">'shopping-cart'</span><span class="p">,</span>
-<span class="w">        </span><span class="p">}}</span>
+<span class="w">        </span><span class="na">name</span><span class="o">=</span><span class="p">{{</span><span class="w"> </span><span class="nx">ios</span><span class="o">:</span><span class="w"> </span><span class="s1">'cart.fill'</span><span class="p">,</span><span class="w"> </span><span class="nx">android</span><span class="o">:</span><span class="w"> </span><span class="s1">'shopping_cart'</span><span class="p">,</span><span class="w"> </span><span class="nx">web</span><span class="o">:</span><span class="w"> </span><span class="s1">'shopping_cart'</span><span class="w"> </span><span class="p">}}</span>
 <span class="w">        </span><span class="na">tintColor</span><span class="o">=</span><span class="p">{</span><span class="nx">color</span><span class="p">}</span>
 <span class="w">        </span><span class="na">size</span><span class="o">=</span><span class="p">{</span><span class="mf">28</span><span class="p">}</span>
 <span class="w">      </span><span class="p">/&gt;</span>
@@ -2230,21 +2249,66 @@ To clean this up, we are going to modify our file architecture. We will introduc
 <ul>
 <li><code>name=&quot;index&quot;</code> → <strong><code>name=&quot;products&quot;</code></strong> (이제 파일이 아니라 <strong>폴더 이름</strong>을 가리켜요).</li>
 <li><strong><code>headerShown: false</code></strong>: 탭의 헤더를 숨겨요. 안 그러면 탭 헤더 + Stack 헤더 <strong>두 개</strong>가 보여요(double header).</li>
-<li><code>SymbolView</code>: 플랫폼마다 다른 아이콘 이름(iOS SF Symbols <code>cart.fill</code>, Android <code>shopping_cart</code>, Web <code>shopping-cart</code>)을 줄 수 있는 아이콘 컴포넌트.</li>
+<li><code>SymbolView</code>: 플랫폼마다 다른 아이콘 이름(iOS SF Symbols <code>cart.fill</code>, Android <code>shopping_cart</code>, Web <code>shopping_cart</code>)을 줄 수 있는 아이콘 컴포넌트. Material 이름은 **밑줄(_)**을 써요(최신 코스노트에서 <code>shopping-cart</code> → <code>shopping_cart</code>로 고쳐졌어요).</li>
 </ul>
 </div><h4 id="step-4-fix-relative-links">📘 Step 4: Fix Relative Links <a class="anchor" aria-label="링크" href="#step-4-fix-relative-links">#</a></h4>
 <p>Finally, we need to update the navigation link inside our product list grid file. Because <code>index.tsx</code> and <code>[id].tsx</code> are now sibling files residing in the exact same directory, the path context becomes direct.</p>
 <ol>
 <li>Open <code>app/(tabs)/products/index.tsx</code>.</li>
 <li>Locate the <code>&lt;Link&gt;</code> component wrapping your <code>TouchableOpacity</code> card.</li>
-<li>Change the explicit root path link from <code>href={&quot;/product/&quot; + item.id}</code> to a dynamic, localized route template:</li>
+<li>Change the link from <code>/product/${item.id}</code> (the old root-level folder) to <code>/products/${item.id}</code>:</li>
 </ol>
 <pre class="hl"><code class="language-jsx"><span class="p">&lt;</span><span class="nt">Link</span><span class="w"> </span><span class="na">href</span><span class="o">=</span><span class="p">{</span><span class="sb">`/products/</span><span class="si">${</span><span class="nx">item</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="sb">`</span><span class="p">}</span><span class="w"> </span><span class="na">asChild</span><span class="p">&gt;</span>
 </code></pre>
-<p>Save all open files and press <code>r</code> in your terminal to clear the caching bundle.</p>
 <div class="ko"><p><strong>🇰🇷 한글 해설</strong></p>
 <p>링크 주소를 새 구조에 맞게 <strong><code>/products/${item.id}</code></strong> 로. 저장 후 터미널에서 <strong><code>r</code></strong> 을 눌러 리로드.</p>
 <p>이제 흐름: 목록에서 카드 누름 → 탭 바는 그대로, 위 헤더에 &quot;Product Details&quot;와 <strong>뒤로 가기</strong> 버튼.</p>
+</div><h4 id="step-5-redirect-the-root-path">📘 Step 5: Redirect the Root Path <a class="anchor" aria-label="링크" href="#step-5-redirect-the-root-path">#</a></h4>
+<p>The product list used to be <code>app/(tabs)/index.tsx</code>, the root path <code>/</code>. Now that it lives at <code>app/(tabs)/products/index.tsx</code>, its path is <code>/products</code>, and no file matches <code>/</code> any more. The app opens at <code>/</code>, so without one more file it starts on an <strong>Unmatched Route</strong> screen.</p>
+<ol>
+<li>Inside <code>app/(tabs)/</code>, create a new file named <code>index.tsx</code> (the old file name, now a small redirect).</li>
+<li>Paste the following code into it:</li>
+</ol>
+<pre class="hl"><code class="language-jsx"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Redirect</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'expo-router'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">Index</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// Nothing else lives at "/" now, so send the user to the product list.</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">Redirect</span><span class="w"> </span><span class="na">href</span><span class="o">=</span><span class="s">"/products"</span><span class="w"> </span><span class="p">/&gt;;</span>
+<span class="p">}</span>
+</code></pre>
+<ol start="3">
+<li>Every file in <code>(tabs)</code> gets a tab, but this one should not. Open <code>app/(tabs)/_layout.tsx</code> and add this line just inside <code>&lt;Tabs&gt;</code>, above the <code>products</code> screen:</li>
+</ol>
+<pre class="hl"><code class="language-jsx"><span class="p">&lt;</span><span class="nt">Tabs</span><span class="p">.</span><span class="na">Screen</span><span class="w"> </span><span class="na">name</span><span class="o">=</span><span class="s">"index"</span><span class="w"> </span><span class="na">options</span><span class="o">=</span><span class="p">{{</span><span class="w"> </span><span class="nx">href</span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">}}</span><span class="w"> </span><span class="p">/&gt;</span>
+</code></pre>
+<p><code>&lt;Redirect&gt;</code> replaces the current screen with the one in <code>href</code> as soon as it renders, so the app opens straight on the Products tab. <code>href: null</code> keeps the screen but hides its tab button.</p>
+<p>💡 Why inside <code>(tabs)</code> and not <code>app/index.tsx</code>? The template's root <code>_layout.tsx</code> anchors its stack on <code>(tabs)</code> (<code>unstable_settings</code>), so a redirect at the root puts a second copy of the tabs on top of the first, and the Products header shows a back arrow on the very first screen.</p>
+<p>Your finished <code>app/</code> directory now looks like this:</p>
+<pre class="hl"><code class="language-jsx"><span class="nx">app</span><span class="o">/</span>
+<span class="err">├──</span><span class="w"> </span><span class="nx">_layout</span><span class="p">.</span><span class="nx">tsx</span><span class="w">          </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">Global</span><span class="w"> </span><span class="nx">Root</span><span class="w"> </span><span class="nx">Layout</span><span class="w"> </span><span class="nx">file</span>
+<span class="err">├──</span><span class="w"> </span><span class="p">(</span><span class="nx">tabs</span><span class="p">)</span><span class="o">/</span>
+<span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">_layout</span><span class="p">.</span><span class="nx">tsx</span><span class="w">      </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">The</span><span class="w"> </span><span class="nb">global</span><span class="w"> </span><span class="nx">tab</span><span class="w"> </span><span class="nx">bar</span><span class="w"> </span><span class="nx">controller</span>
+<span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">tsx</span><span class="w">        </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">Redirects</span><span class="w"> </span><span class="s2">"/"</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="s2">"/products"</span><span class="w"> </span><span class="p">(</span><span class="nx">no</span><span class="w"> </span><span class="nx">tab</span><span class="w"> </span><span class="nx">button</span><span class="p">)</span>
+<span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">products</span><span class="o">/</span>
+<span class="err">│</span><span class="w">   </span><span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">_layout</span><span class="p">.</span><span class="nx">tsx</span><span class="w">  </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">The</span><span class="w"> </span><span class="nx">Products</span><span class="w"> </span><span class="nx">tab</span>'<span class="nx">s</span><span class="w"> </span><span class="nx">Stack</span>
+<span class="err">│</span><span class="w">   </span><span class="err">│</span><span class="w">   </span><span class="err">├──</span><span class="w"> </span><span class="nx">index</span><span class="p">.</span><span class="nx">tsx</span><span class="w">    </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">The</span><span class="w"> </span><span class="nx">product</span><span class="w"> </span><span class="nx">list</span><span class="p">.</span><span class="w"> </span><span class="nx">Maps</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="nx">route</span><span class="o">:</span><span class="w"> </span><span class="err">/products</span>
+<span class="err">│</span><span class="w">   </span><span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="p">[</span><span class="nx">id</span><span class="p">].</span><span class="nx">tsx</span><span class="w">     </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">Product</span><span class="w"> </span><span class="nx">details</span><span class="p">.</span><span class="w"> </span><span class="nx">Maps</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="nx">route</span><span class="o">:</span><span class="w"> </span><span class="err">/products/42</span>
+<span class="err">│</span><span class="w">   </span><span class="err">└──</span><span class="w"> </span><span class="nx">settings</span><span class="p">.</span><span class="nx">tsx</span><span class="w">     </span><span class="o">&lt;--</span><span class="w"> </span><span class="nx">Settings</span><span class="w"> </span><span class="nx">tab</span><span class="p">.</span><span class="w"> </span><span class="nx">Maps</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="nx">route</span><span class="o">:</span><span class="w"> </span><span class="err">/settings</span>
+<span class="err">├──</span><span class="w"> </span><span class="o">+</span><span class="nx">html</span><span class="p">.</span><span class="nx">tsx</span>
+<span class="err">├──</span><span class="w"> </span><span class="o">+</span><span class="nx">not</span><span class="o">-</span><span class="nx">found</span><span class="p">.</span><span class="nx">tsx</span>
+<span class="err">└──</span><span class="w"> </span><span class="nx">modal</span><span class="p">.</span><span class="nx">tsx</span>
+</code></pre>
+<p>Save all open files and press <code>r</code> in your terminal to clear the caching bundle.</p>
+<p>💡 Moving files while <code>npx expo start</code> is running can leave a red squiggle under a correct <code>href</code>, because Expo writes the list of routes into a type file that can fall behind. Stop the server (<code>Ctrl+C</code>) and start it again.</p>
+<div class="ko"><p><strong>🇰🇷 한글 해설</strong></p>
+<p>(2026년 11월 코스노트에 새로 생긴 단계) 목록을 <code>app/(tabs)/products/index.tsx</code>로 옮기면 주소가 <code>/products</code>가 되고, <strong><code>/</code>에 맞는 파일이 없어져요</strong>. 앱은 <code>/</code>로 열리니까 <strong>Unmatched Route</strong> 화면부터 떠요.</p>
+<p>해결 3단계:</p>
+<ol>
+<li><code>app/(tabs)/index.tsx</code>를 새로 만들고 <code>return &lt;Redirect href=&quot;/products&quot; /&gt;;</code>. <code>Redirect</code>는 그려지자마자 현재 화면을 <code>href</code> 화면으로 <strong>바꿔치기</strong>해요(<code>router.replace</code>와 같은 효과).</li>
+<li><code>(tabs)</code> 안 파일은 전부 탭 버튼이 생기니까, <code>_layout.tsx</code>의 <code>&lt;Tabs&gt;</code> 안에 <code>&lt;Tabs.Screen name=&quot;index&quot; options={{ href: null }} /&gt;</code>. <strong><code>href: null</code></strong> = 화면은 두고 탭 버튼만 숨기기.</li>
+<li>왜 <code>app/index.tsx</code>(루트)가 아니라 <code>(tabs)</code> 안에? 템플릿의 루트 <code>_layout.tsx</code>가 <code>unstable_settings</code>로 <code>(tabs)</code>를 <strong>anchor</strong>(맨 아래 화면)로 고정해서, 루트에 redirect를 두면 탭이 두 겹으로 쌓이고 첫 화면에 뒤로 가기 화살표가 생겨요.</li>
+</ol>
+<p>💡 서버가 켜진 채로 파일을 옮기면 맞는 <code>href</code>에도 빨간 줄이 남을 수 있어요(경로 타입 파일이 늦게 갱신됨). <code>Ctrl+C</code> 후 다시 <code>npx expo start</code>.</p>
 </div><h3 id="summary-what-you-learned">📘 Summary: What You Learned <a class="anchor" aria-label="링크" href="#summary-what-you-learned">#</a></h3>
 <p>Here is a summary of the core concepts, tools, and structural patterns you mastered in this lesson:</p>
 <div class="ko"><p><strong>🇰🇷 한글 해설</strong></p>
@@ -2282,7 +2346,7 @@ To clean this up, we are going to modify our file architecture. We will introduc
 <li>Expo를 쓰는 이유 4가지? → 네이티브 설정 없음, 통합 API, OTA 업데이트, 한 코드로 Android/iOS/Web</li>
 <li>Bare RN과 Expo(Managed)의 가장 큰 차이? → Bare는 네이티브 프로젝트 2개 직접 관리(iOS는 Mac 필요), Expo는 JS/TS만</li>
 <li><code>npx expo start</code>가 켜는 번들러 이름? → <strong>Metro</strong>. Expo Go는 &quot;앱용 브라우저&quot;</li>
-<li>새 프로젝트 명령? → <code>npx create-expo-app myapp --template blank</code> (Router는 <code>--template tabs</code>)</li>
+<li>새 프로젝트 명령? → <code>npx create-expo-app@latest myapp --template blank@sdk-58</code> (Router는 <code>--template tabs@sdk-58</code>)</li>
 <li>학교 Wi-Fi에서 연결 안 될 때 옵션? → <code>--tunnel</code></li>
 <li><code>interface Props { name: string; excited?: boolean }</code>에서 <code>?</code>의 뜻? → 선택(optional) prop</li>
 <li>빈 배열 state에 타입 주기? → <code>useState&lt;Post[]&gt;([])</code></li>
@@ -2429,14 +2493,14 @@ To clean this up, we are going to modify our file architecture. We will introduc
 <li><strong>TS 연습</strong>: <code>interface Product</code>로 모양을 정하고 <code>const initialProducts: Product[]</code>로 &quot;Product 배열&quot;이라고 표시했어요. 원문처럼 <code>atom&lt;Product[]&gt;([...])</code>로 써도 같은 뜻인데, Snack의 <code>App.js</code>에서는 이 꺾쇠 문법이 에러가 나요(로컬 <code>.ts</code>/<code>.tsx</code> 파일에서는 문제없음). 그래서 변수에 타입을 붙이는 방식으로 바꿨어요. <code>{ navigation }: any</code>는 연습용으로 타입 검사를 끈 거예요(실제 프로젝트에선 Expo Router가 타입을 대신 만들어 줘요).</li>
 </ul>
 <h3 id="로컬에서-진짜-expo-router로-해-보기">로컬에서 진짜 Expo Router로 해 보기 <a class="anchor" aria-label="링크" href="#로컬에서-진짜-expo-router로-해-보기">#</a></h3>
-<pre class="hl"><code class="language-bash">npx<span class="w"> </span>create-expo-app@latest<span class="w"> </span>MyRouterApp<span class="w"> </span>--template<span class="w"> </span>tabs
+<pre class="hl"><code class="language-bash">npx<span class="w"> </span>create-expo-app@latest<span class="w"> </span>MyRouterApp<span class="w"> </span>--template<span class="w"> </span>tabs@sdk-58
 <span class="nb">cd</span><span class="w"> </span>MyRouterApp
 npm<span class="w"> </span>install<span class="w"> </span>jotai
 npx<span class="w"> </span>expo<span class="w"> </span>start<span class="w"> </span>--tunnel
 </code></pre>
 <p>그다음 위 📘 원문의 순서대로 <code>store/productsAtom.ts</code> → <code>(tabs)/products/index.tsx</code> → <code>(tabs)/products/[id].tsx</code> → <code>(tabs)/products/_layout.tsx</code> → <code>(tabs)/_layout.tsx</code>의 <code>name=&quot;products&quot;</code> 순서로 만들어 보세요.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:32px"><a class="pill" href="https://github.com/minsikpaul92/study-hub/tree/main/courses/web530/toy-project/week08" target="_blank" rel="noopener">🧩 토이 코드</a><a class="pill" href="quiz.html">📝 퀴즈 풀기</a></div>
-<button class="mark-done" data-key="web530-w8" aria-pressed="false">☐ 이번 주 공부 완료로 표시</button><nav class="pager"><a href="week-07.html"><small>← 이전</small>Week 7. Location &amp; Maps</a><span></span></nav>
+<button class="mark-done" data-key="web530-w8" aria-pressed="false">☐ 이번 주 공부 완료로 표시</button><nav class="pager"><a href="week-07.html"><small>← 이전</small>Week 7. Location &amp; Maps</a><a class="next" href="week-09.html"><small>다음 →</small>Week 9. Expo Router in Practice</a></nav>
 <script>(function(){var b=document.querySelector('.mark-done'),K='studyhub-done';var d={};try{d=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
 function p(){var on=!!d[b.dataset.key];b.setAttribute('aria-pressed',on);b.textContent=(on?'☑ 완료한 주차예요':'☐ 이번 주 공부 완료로 표시');}
 b.onclick=function(){d[b.dataset.key]=!d[b.dataset.key];try{localStorage.setItem(K,JSON.stringify(d));}catch(e){}p();};p();})();</script></article></div>

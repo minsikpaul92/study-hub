@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 7 - Product Shop with Expo Router · WEB530</title><meta name="description" content="Lab 7 - Product Shop with Expo Router · WEB530">
+<script>(function(){var t='dark';try{t=localStorage.getItem('studyhub-theme')||'dark';}catch(e){}document.documentElement.dataset.theme=t;})();</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../../assets/site.css?v=eafba866">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head><body>
+<header class="topbar"><div class="in">
+<a class="brand" href="../../../index.html">study<span>-hub</span></a>
+<nav class="crumbs"><span>/</span><a href="../../../c/web530/index.html">WEB530</a><span>/</span><a href="../../../c/web530/materials.html">자료</a><span>/</span><span>Lab 7 - Product Shop with Expo Router</span></nav><div class="spacer"></div><button class="iconbtn toc-toggle" id="toc-toggle" aria-label="목차">☰ 목차</button>
+<button class="iconbtn" id="theme" aria-label="테마 바꾸기">🌙<span class="t"> 다크</span></button>
+</div></header>
+<div class="doc"><nav class="toc" aria-label="목차"><div class="t">목차</div><ol><li class="l2"><a href="#a-note-on-ai">A Note on AI</a></li><li class="l2"><a href="#overview">Overview</a></li><li class="l2"><a href="#setup">Setup</a></li><li class="l2"><a href="#rules">Rules</a></li><li class="l2"><a href="#submission">Submission</a></li><li class="l2"><a href="#part-1---create-and-run-the-project-1-point">Part 1 - Create and Run the Project (1 point)</a></li><li class="l2"><a href="#part-2---tabs-and-settings-1-point">Part 2 - Tabs and Settings (1 point)</a></li><li class="l2"><a href="#part-3---products-from-a-jotai-atom-1-point">Part 3 - Products from a Jotai Atom (1 point)</a></li><li class="l2"><a href="#part-4---keep-the-tab-bar-with-a-nested-stack-1-point">Part 4 - Keep the Tab Bar with a Nested Stack (1 point)</a></li><li class="l2"><a href="#part-5---make-it-yours-1-point">Part 5 - Make It Yours (1 point)</a></li></ol></nav>
+<article class="md"><h1 id="lab-7---product-shop-with-expo-router">Lab 7 - Product Shop with Expo Router <a class="anchor" aria-label="링크" href="#lab-7---product-shop-with-expo-router">#</a></h1>
+<h2 id="a-note-on-ai">A Note on AI <a class="anchor" aria-label="링크" href="#a-note-on-ai">#</a></h2>
+<p>AI assistants are welcome in this course, but use them to get unstuck, not to do the work. Most of this lab follows a guide, so the risk is not that AI writes your code. The risk is pasting every block without reading it and ending up with an app you cannot explain. Read each block before you paste it, and when something breaks, paste <strong>your</strong> file and the error and ask why, rather than asking for a fixed file. Never keep code you could not explain line by line to a classmate. Next week you change this app, and you can only change code you understand.</p>
+<h2 id="overview">Overview <a class="anchor" aria-label="링크" href="#overview">#</a></h2>
+<p>You build the <strong>Product Shop</strong> from the <a href="https://seneca-ictoer.github.io/WEB530/H-Expo/expo-router" target="_blank" rel="noopener">Introduction to Expo Router</a> page in the course notes: a product list, a details screen for each product, a Settings tab, and a Jotai atom that holds the products. Plan for about 60 to 75 minutes.</p>
+<ul>
+<li>Part 1 creates the project and runs it.</li>
+<li>Parts 2 to 4 follow the guide, section by section.</li>
+<li>Part 5 makes the shop yours.</li>
+</ul>
+<p><strong>Keep this project.</strong> Next week's lab starts from this exact project and moves the product list into a Firebase database. Do not delete the folder, and bring it to class next week on the computer you use in class.</p>
+<p>Last week in class you built a similar shop from an empty project, with a <code>src/app/</code> folder. This lab is a <strong>new project from the tabs template</strong>, with the <code>app/</code> folder at the top of the project, because that is the project next week's Firebase guide expects. Do not continue last week's <code>shop</code> project.</p>
+<h2 id="setup">Setup <a class="anchor" aria-label="링크" href="#setup">#</a></h2>
+<ul>
+<li>You need Node.js (LTS), VS Code, and the Expo Go app on your phone, as last week. The <a href="https://seneca-ictoer.github.io/WEB530/Z-Guides/tool-dev-setup" target="_blank" rel="noopener">Setup Tools &amp; Dev Environment</a> guide has the steps.</li>
+<li>Update Expo Go from the App Store or Google Play before you start. The project uses Expo SDK 58, and Expo Go only opens projects made for its own SDK version. SDK 58 needs iOS 16.4 or later (iPhone 8 and newer) or Android 7 or later.</li>
+<li>If your phone cannot run it, use the browser preview (press <strong>w</strong>). Every part of this lab works there.</li>
+</ul>
+<h2 id="rules">Rules <a class="anchor" aria-label="링크" href="#rules">#</a></h2>
+<ul>
+<li>Use the file and folder names from the guide exactly: <code>store/productsAtom.ts</code>, <code>app/(tabs)/products/index.tsx</code>, <code>app/(tabs)/products/[id].tsx</code>, and so on. Next week's guide tells you which file to open by its path.</li>
+<li>The product list lives in <strong>one</strong> place: <code>productsAtom</code>. No screen keeps its own copy of the products. Next week only the atom changes where the products come from, and every screen that reads it follows.</li>
+<li>Styles go in each file's <code>StyleSheet.create</code>, as in the guide. No inline <code>style={{ ... }}</code> objects.</li>
+</ul>
+<h2 id="submission">Submission <a class="anchor" aria-label="링크" href="#submission">#</a></h2>
+<ul>
+<li>Submit to the <code>Lab 7</code> assessment in Blackboard:
+<ol>
+<li>A zip of your code. In File Explorer (or Finder), open your project folder, select the <code>app</code> folder, the <code>store</code> folder and <code>app.json</code>, and compress them into one zip. Do <strong>not</strong> zip <code>node_modules</code>: it is hundreds of megabytes, and <code>npm install</code> rebuilds it.</li>
+<li>Three screenshots, from your phone or the browser:
+<ul>
+<li>A product's details screen, showing the header <code>Product Details</code> with a back arrow <strong>and</strong> the tab bar at the bottom.</li>
+<li>The Settings tab from Part 5.</li>
+<li>VS Code's Explorer with the <code>app</code>, <code>app/(tabs)</code>, <code>app/(tabs)/products</code> and <code>store</code> folders expanded.</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>The lab is due Friday at 11:59 PM.</li>
+<li>Only students who participate in class and hand in a lab slip can receive marks for this lab, even though it is due after class. If you miss the class, you still need to complete the app before next week's lab, because that lab builds on it.</li>
+</ul>
+<h2 id="part-1---create-and-run-the-project-1-point">Part 1 - Create and Run the Project (1 point) <a class="anchor" aria-label="링크" href="#part-1---create-and-run-the-project-1-point">#</a></h2>
+<p>Follow <strong>Setting Up Expo Router</strong> and <strong>Running Your New App</strong> in the guide.</p>
+<ul>
+<li>Create the project with the tabs template, exactly as the guide shows: <code>npx create-expo-app@latest MyRouterApp --template tabs@sdk-58</code>. You may use another name than <code>MyRouterApp</code>.</li>
+<li>Open <code>app.json</code>, find the <code>&quot;web&quot;</code> section and change <code>&quot;output&quot;: &quot;server&quot;</code> to <code>&quot;output&quot;: &quot;single&quot;</code>. Without this, the browser preview can show a page that ignores every click.</li>
+<li>Start the server and open the template's app on your phone or in the browser before you change anything. You should see the template's starter app with two tabs.</li>
+</ul>
+<p>Hint: On the college Wi-Fi your phone usually needs <code>npx expo start --tunnel</code>. If it asks to install <code>@expo/ngrok</code>, say yes. If the tunnel will not start after a couple of tries, do not lose the class to it: press <strong>w</strong> and work in the browser.</p>
+<h2 id="part-2---tabs-and-settings-1-point">Part 2 - Tabs and Settings (1 point) <a class="anchor" aria-label="링크" href="#part-2---tabs-and-settings-1-point">#</a></h2>
+<p>Follow <strong>Configure Tabs</strong> and <strong>Update the Settings Screen</strong>.</p>
+<ul>
+<li>The tabs read <strong>Products</strong> (cart icon) and <strong>Settings</strong> (gear icon).</li>
+<li>The Settings tab shows the title <code>Settings</code>.</li>
+</ul>
+<p>Hint: Renaming <code>two.tsx</code> to <code>settings.tsx</code> breaks the second tab until <code>_layout.tsx</code> uses the new name. That is expected, and the guide fixes it in the next steps.</p>
+<h2 id="part-3---products-from-a-jotai-atom-1-point">Part 3 - Products from a Jotai Atom (1 point) <a class="anchor" aria-label="링크" href="#part-3---products-from-a-jotai-atom-1-point">#</a></h2>
+<p>Follow <strong>Install Jotai and Configure a Product List</strong>, <strong>Update Tab One - Make it the Product Shop</strong> and <strong>Create the Dynamic Product Details Screen</strong>.</p>
+<ul>
+<li>The Products tab lists the four products from <code>productsAtom</code>, with their prices.</li>
+<li>Tapping a product opens its details: name, price and description.</li>
+<li>An id that does not exist shows <code>Product Not Found</code> instead of crashing. Test it in the browser by changing the address to <code>/product/99</code>.</li>
+</ul>
+<p>Stop the server before <code>npm install jotai</code> and start it again afterwards.</p>
+<p>At the <strong>Checkpoint</strong>, notice the two problems the guide describes: the header says <code>product/[id]</code>, and the tab bar disappears on the details screen. You fix both in Part 4.</p>
+<h2 id="part-4---keep-the-tab-bar-with-a-nested-stack-1-point">Part 4 - Keep the Tab Bar with a Nested Stack (1 point) <a class="anchor" aria-label="링크" href="#part-4---keep-the-tab-bar-with-a-nested-stack-1-point">#</a></h2>
+<p>Follow <strong>Resolving the Issues: Building a Tab-Nested Stack</strong>, Steps 1 to 5.</p>
+<ul>
+<li>The details screen's header reads <code>Product Details</code>, with a back arrow that returns to the list.</li>
+<li>The tab bar stays visible on the details screen.</li>
+<li>The app opens on the product list, not on an <strong>Unmatched Route</strong> screen.</li>
+<li>There is no third tab button for the redirect file.</li>
+<li>Your <code>app/</code> folder matches the finished tree at the end of Step 5.</li>
+</ul>
+<p>Hint: Moving files while the server is running can leave a red squiggle under a correct <code>href</code>. Stop the server (<strong>Ctrl+C</strong>) and start it again. If the app itself shows an old screen, press <strong>r</strong> to reload.</p>
+<h2 id="part-5---make-it-yours-1-point">Part 5 - Make It Yours (1 point) <a class="anchor" aria-label="링크" href="#part-5---make-it-yours-1-point">#</a></h2>
+<ul>
+<li>Add <strong>two products of your own</strong> to <code>productsAtom</code>, with ids <code>'5'</code> and <code>'6'</code> and your own name, price and description. They appear in the list and their details screens work. Next week the product list moves out of this file and into a Firebase database, so pick products you would like to see there.</li>
+<li>Replace the template text on the Settings screen. Under the <code>Settings</code> title, show:
+<ul>
+<li><code>Built by</code> and your name.</li>
+<li><code>Products in the shop:</code> and the number of products, read from <code>productsAtom</code> with <code>useAtomValue</code>. With your two products added, it reads <code>Products in the shop: 6</code>. Do not type the number: it must come from the atom.</li>
+</ul>
+</li>
+<li>Remove the <code>EditScreenInfo</code> line and its import from <code>settings.tsx</code>, so the screen shows only your content.</li>
+<li>At the top of <code>store/productsAtom.ts</code>, add a comment explaining, in your own words, why the Products list, the details screen and the Settings count all update when you add a product here, even though none of them has its own copy of the list.</li>
+</ul>
+<p>Hint: Settings is in a different tab from the product list, but it reads the same atom in the same way the list does. The count needs one hook call and <code>.length</code>.</p>
+</article></div>
+<script>(function(){var links=[].slice.call(document.querySelectorAll('.toc a'));var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('active');});var a=map[e.target.id];if(a){a.classList.add('active');a.scrollIntoView({block:'nearest'});}}});},{rootMargin:'-70px 0px -75% 0px'});
+document.querySelectorAll('.md h2[id], .md h3[id]').forEach(function(h){io.observe(h);});})();</script>
+<script>
+(function(){var b=document.getElementById('theme');function lab(){var d=document.documentElement.dataset.theme==='dark';b.innerHTML=d?'☀️<span class="t"> 라이트</span>':'🌙<span class="t"> 다크</span>';b.title=d?'라이트 모드로':'다크 모드로';}lab();b.onclick=function(){var n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('studyhub-theme',n);}catch(e){}lab();};
+var t=document.getElementById('toc-toggle'),toc=document.querySelector('.toc');if(t&&toc){t.onclick=function(){toc.classList.toggle('open');};toc.addEventListener('click',function(e){if(e.target.closest('a'))toc.classList.remove('open');});}
+document.querySelectorAll('.md pre').forEach(function(p){var c=document.createElement('button');c.className='copy';c.textContent='복사';c.onclick=function(){navigator.clipboard.writeText(p.querySelector('code').innerText).then(function(){c.textContent='복사됨';setTimeout(function(){c.textContent='복사';},1200);});};p.appendChild(c);});
+})();
+</script>
+<script src="../../../assets/sync.js?v=eafba866"></script><script src="../../../assets/timer.js?v=eafba866"></script><script src="../../../assets/snack.js?v=eafba866"></script><script src="../../../assets/resume.js?v=eafba866"></script>
+</body></html>

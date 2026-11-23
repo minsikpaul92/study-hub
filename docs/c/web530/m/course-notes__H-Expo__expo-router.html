@@ -12,7 +12,7 @@
 <nav class="crumbs"><span>/</span><a href="../../../c/web530/index.html">WEB530</a><span>/</span><a href="../../../c/web530/materials.html">자료</a><span>/</span><span>Introduction to Expo Router</span></nav><div class="spacer"></div><button class="iconbtn toc-toggle" id="toc-toggle" aria-label="목차">☰ 목차</button>
 <button class="iconbtn" id="theme" aria-label="테마 바꾸기">🌙<span class="t"> 다크</span></button>
 </div></header>
-<div class="doc"><nav class="toc" aria-label="목차"><div class="t">목차</div><ol><li class="l2"><a href="#what-is-expo-router">What is Expo Router?</a></li><li class="l2"><a href="#why-use-expo-router">Why Use Expo Router?</a></li><li class="l2"><a href="#core-concepts-file-conventions">Core Concepts &amp; File Conventions</a></li><li class="l3"><a href="#1-the-entry-point-indextsx">1. The Entry Point: index.tsx</a></li><li class="l3"><a href="#2-layout-files-_layouttsx">2. Layout Files: _layout.tsx</a></li><li class="l3"><a href="#3-route-groups-directory-name">3. Route Groups: (directory-name)</a></li><li class="l3"><a href="#4-dynamic-routes-idtsx">4. Dynamic Routes: [id].tsx</a></li><li class="l2"><a href="#structural-visualization-layouts-vs-screens">Structural Visualization: Layouts vs. Screens</a></li><li class="l3"><a href="#example-directory-architecture">Example Directory Architecture</a></li><li class="l2"><a href="#setting-up-expo-router">Setting Up Expo Router</a></li><li class="l2"><a href="#running-your-new-app">Running Your New App</a></li><li class="l2"><a href="#understanding-the-default-file-architecture">Understanding the Default File Architecture</a></li><li class="l2"><a href="#begin-implementing-a-product-shop-application">Begin implementing a Product Shop application</a></li><li class="l3"><a href="#configure-tabs">Configure Tabs</a></li><li class="l3"><a href="#update-the-settings-screen">Update the Settings Screen</a></li><li class="l3"><a href="#install-jotai-and-configure-a-product-list">Install Jotai and Configure a Product List</a></li><li class="l3"><a href="#update-tab-one---make-it-the-product-shop">Update Tab One - Make it the Product Shop</a></li><li class="l3"><a href="#create-the-dynamic-product-details-screen">Create the Dynamic Product Details Screen</a></li><li class="l3"><a href="#checkpoint-architecture-review">Checkpoint &amp; Architecture Review</a></li><li class="l2"><a href="#resolving-the-issues-building-a-tab-nested-stack">Resolving the Issues: Building a Tab-Nested Stack</a></li><li class="l3"><a href="#step-1-restructure-your-directories">Step 1: Restructure Your Directories</a></li><li class="l3"><a href="#step-2-create-the-products-stack-layout">Step 2: Create the Products Stack Layout</a></li><li class="l3"><a href="#step-3-update-the-root-tabs-layout">Step 3: Update the Root Tabs Layout</a></li><li class="l3"><a href="#step-4-fix-relative-links">Step 4: Fix Relative Links</a></li><li class="l2"><a href="#summary-what-you-learned">Summary: What You Learned</a></li><li class="l3"><a href="#1-file-based-routing-with-expo-router">1. File-Based Routing with Expo Router</a></li><li class="l3"><a href="#2-state-splitting-with-jotai">2. State Splitting with Jotai</a></li><li class="l3"><a href="#3-dynamic-screen-rendering">3. Dynamic Screen Rendering</a></li><li class="l3"><a href="#4-advanced-tab-to-stack-architecture">4. Advanced Tab-to-Stack Architecture</a></li></ol></nav>
+<div class="doc"><nav class="toc" aria-label="목차"><div class="t">목차</div><ol><li class="l2"><a href="#what-is-expo-router">What is Expo Router?</a></li><li class="l2"><a href="#why-use-expo-router">Why Use Expo Router?</a></li><li class="l2"><a href="#core-concepts-file-conventions">Core Concepts &amp; File Conventions</a></li><li class="l3"><a href="#1-the-entry-point-indextsx">1. The Entry Point: index.tsx</a></li><li class="l3"><a href="#2-layout-files-_layouttsx">2. Layout Files: _layout.tsx</a></li><li class="l3"><a href="#3-route-groups-directory-name">3. Route Groups: (directory-name)</a></li><li class="l3"><a href="#4-dynamic-routes-idtsx">4. Dynamic Routes: [id].tsx</a></li><li class="l2"><a href="#structural-visualization-layouts-vs-screens">Structural Visualization: Layouts vs. Screens</a></li><li class="l3"><a href="#example-directory-architecture">Example Directory Architecture</a></li><li class="l2"><a href="#setting-up-expo-router">Setting Up Expo Router</a></li><li class="l2"><a href="#running-your-new-app">Running Your New App</a></li><li class="l2"><a href="#understanding-the-default-file-architecture">Understanding the Default File Architecture</a></li><li class="l2"><a href="#begin-implementing-a-product-shop-application">Begin implementing a Product Shop application</a></li><li class="l3"><a href="#configure-tabs">Configure Tabs</a></li><li class="l3"><a href="#update-the-settings-screen">Update the Settings Screen</a></li><li class="l3"><a href="#install-jotai-and-configure-a-product-list">Install Jotai and Configure a Product List</a></li><li class="l3"><a href="#update-tab-one---make-it-the-product-shop">Update Tab One - Make it the Product Shop</a></li><li class="l3"><a href="#create-the-dynamic-product-details-screen">Create the Dynamic Product Details Screen</a></li><li class="l3"><a href="#checkpoint-architecture-review">Checkpoint &amp; Architecture Review</a></li><li class="l2"><a href="#resolving-the-issues-building-a-tab-nested-stack">Resolving the Issues: Building a Tab-Nested Stack</a></li><li class="l3"><a href="#step-1-restructure-your-directories">Step 1: Restructure Your Directories</a></li><li class="l3"><a href="#step-2-create-the-products-stack-layout">Step 2: Create the Products Stack Layout</a></li><li class="l3"><a href="#step-3-update-the-root-tabs-layout">Step 3: Update the Root Tabs Layout</a></li><li class="l3"><a href="#step-4-fix-relative-links">Step 4: Fix Relative Links</a></li><li class="l3"><a href="#step-5-redirect-the-root-path">Step 5: Redirect the Root Path</a></li><li class="l2"><a href="#summary-what-you-learned">Summary: What You Learned</a></li><li class="l3"><a href="#1-file-based-routing-with-expo-router">1. File-Based Routing with Expo Router</a></li><li class="l3"><a href="#2-state-splitting-with-jotai">2. State Splitting with Jotai</a></li><li class="l3"><a href="#3-dynamic-screen-rendering">3. Dynamic Screen Rendering</a></li><li class="l3"><a href="#4-advanced-tab-to-stack-architecture">4. Advanced Tab-to-Stack Architecture</a></li></ol></nav>
 <article class="md"><p>Source: <a href="https://seneca-ictoer.github.io/WEB530/H-Expo/expo-router" target="_blank" rel="noopener">https://seneca-ictoer.github.io/WEB530/H-Expo/expo-router</a></p>
 <h1 id="introduction-to-expo-router">Introduction to Expo Router <a class="anchor" aria-label="링크" href="#introduction-to-expo-router">#</a></h1>
 <h2 id="what-is-expo-router">What is Expo Router? <a class="anchor" aria-label="링크" href="#what-is-expo-router">#</a></h2>
@@ -73,11 +73,11 @@
 <ol>
 <li>Start VS Code.</li>
 <li>Choose <code>File</code>, <code>Open Folder...</code>. It is recommended you choose an empty folder however you will create a new folder for your application in the next step.</li>
-<li>Create a project with Router included: <code>npx create-expo-app@latest MyRouterApp --template tabs</code> (where <code>MyRouterApp</code> refers to the name of the application folder you want to create).</li>
+<li>Create a project with Router included: <code>npx create-expo-app@latest MyRouterApp --template tabs@sdk-58</code> (where <code>MyRouterApp</code> refers to the name of the application folder you want to create).</li>
 </ol>
 <ul>
 <li><code>Ok to proceed? (y)</code> - You may be asked to install packages, press <code>y</code> or <code>ENTER</code> to install the packages and proceed.</li>
-<li><code>Select an Expo SDK version</code> - Choose <code>For learning with Expo Go (SDK 54)</code>.</li>
+<li><code>@sdk-58</code> picks Expo SDK 58, the version the Expo Go app in the App Store and Google Play runs. Expo Go can only open projects made for its own SDK version, and the steps below are written for the SDK 58 tabs template.</li>
 <li>The installation may take a minute or two to complete.</li>
 </ul>
 <ol start="4">
@@ -111,6 +111,7 @@
 <p>💡 If you receive an error that Expo Go needs to be updated on your device,
 it may be that the version available in the store is outdated. You can manually
 install the latest version by going to (<a href="https://expo.dev/go" target="_blank" rel="noopener">https://expo.dev/go</a>).</p>
+<p>💡 To run the app in a web browser, press <code>w</code> in the terminal. If the page appears but nothing responds when you click, open <code>app.json</code>, find the <code>&quot;web&quot;</code> section and change <code>&quot;output&quot;: &quot;server&quot;</code> to <code>&quot;output&quot;: &quot;single&quot;</code>, then stop the server (<code>Ctrl+C</code>) and start it again.</p>
 <h2 id="understanding-the-default-file-architecture">Understanding the Default File Architecture <a class="anchor" aria-label="링크" href="#understanding-the-default-file-architecture">#</a></h2>
 <p>Open your project in VS Code. The default template structures your navigation files within the <code>app/</code> directory like this:</p>
 <pre class="hl"><code class="language-text">app/
@@ -142,15 +143,34 @@ install the latest version by going to (<a href="https://expo.dev/go" target="_b
   name="settings"
   options={{
     title: 'Settings',
-    tabBarIcon: ({ color }) =&gt; &lt;TabBarIcon name="cog" color={color} /&gt;,
+    tabBarIcon: ({ color }) =&gt; (
+      &lt;SymbolView
+        name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }}
+        tintColor={color}
+        size={28}
+      /&gt;
+    ),
   }}
 /&gt;
 </code></pre>
+<p>💡 <code>SymbolView</code> (from <code>expo-symbols</code>, already imported at the top of the file) shows each platform's own icon set, so it takes one icon name per platform: an SF Symbol name for iOS, and a Material Symbols name for Android and the web. Material names use underscores, like <code>shopping_cart</code>.</p>
 <ol start="9">
 <li>Locate the <code>&lt;Tabs.Screen&gt;</code> entry where <code>name=&quot;index&quot;</code>.</li>
-<li>Update the <code>title</code> to <code>Products</code> and swap out the <code>tabBarIcon</code> for a shopping cart icon.</li>
+<li>Replace that whole entry with the following, which changes the <code>title</code> to <code>Products</code> and the icon to a shopping cart. (It also drops the template's info button in the header, which we do not need.)</li>
 </ol>
-<pre class="hl"><code class="language-text">tabBarIcon: ({ color }) =&gt; &lt;TabBarIcon name="shopping-cart" color={color} /&gt;;
+<pre class="hl"><code class="language-text">&lt;Tabs.Screen
+  name="index"
+  options={{
+    title: 'Products',
+    tabBarIcon: ({ color }) =&gt; (
+      &lt;SymbolView
+        name={{ ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' }}
+        tintColor={color}
+        size={28}
+      /&gt;
+    ),
+  }}
+/&gt;
 </code></pre>
 <h3 id="update-the-settings-screen">Update the Settings Screen <a class="anchor" aria-label="링크" href="#update-the-settings-screen">#</a></h3>
 <ol>
@@ -406,11 +426,13 @@ To clean this up, we are going to modify our file architecture. We will introduc
 <p>Here is how our visual route tree will change:</p>
 <pre class="hl"><code class="language-text">Before (Loose Root Files):             After (Nested Stack Layout):
 app/                                   app/
-├── (tabs)/                            ├── (tabs)/
-│   ├── index.tsx                      │   ├── _layout.tsx
-│   └── settings.tsx                   │   ├── index.tsx  &lt;-- (Nested Stack Start)
-└── product/                           │   ├── [id].tsx   &lt;-- (Pushed onto Stack)
-    └── [id].tsx (Tabs hidden)         │   └── settings.tsx
+├── (tabs)/                            └── (tabs)/
+│   ├── index.tsx                          ├── index.tsx        &lt;-- (Redirects / to /products)
+│   └── settings.tsx                       ├── products/
+└── product/                               │   ├── _layout.tsx  &lt;-- (Stack)
+    └── [id].tsx (Tabs hidden)             │   ├── index.tsx    &lt;-- (Nested Stack Start)
+                                           │   └── [id].tsx     &lt;-- (Pushed onto Stack)
+                                           └── settings.tsx
 </code></pre>
 <h2 id="resolving-the-issues-building-a-tab-nested-stack">Resolving the Issues: Building a Tab-Nested Stack <a class="anchor" aria-label="링크" href="#resolving-the-issues-building-a-tab-nested-stack">#</a></h2>
 <p>To ensure that our product details screen preserves the bottom tab bar and displays a clean native header, we must restructure our folder tree. We will remove the root-level <code>product/</code> directory and nest a dynamic stack directly inside the first tab.</p>
@@ -424,11 +446,11 @@ app/                                   app/
 <p>Your updated <code>app/(tabs)/</code> directory should now look exactly like this:</p>
 <pre class="hl"><code class="language-text">app/
 └── (tabs)/
-├── products/          &lt;-- The nested Stack container folder
-│   ├── index.tsx      &lt;-- The product list grid (Main tab screen)
-│   └── [id].tsx       &lt;-- Dynamic product details (Pushes onto stack)
-├── _layout.tsx        &lt;-- The global tab bar controller
-└── settings.tsx       &lt;-- Standalone settings tab screen
+    ├── products/          &lt;-- The nested Stack container folder
+    │   ├── index.tsx      &lt;-- The product list grid (Main tab screen)
+    │   └── [id].tsx       &lt;-- Dynamic product details (Pushes onto stack)
+    ├── _layout.tsx        &lt;-- The global tab bar controller
+    └── settings.tsx       &lt;-- Standalone settings tab screen
 </code></pre>
 <h3 id="step-2-create-the-products-stack-layout">Step 2: Create the Products Stack Layout <a class="anchor" aria-label="링크" href="#step-2-create-the-products-stack-layout">#</a></h3>
 <p>Now we need to define a local sub-layout file inside the <code>products/</code> folder. This configures the Stack Navigator to handle headers and back-navigation within this specific tab.</p>
@@ -456,7 +478,7 @@ export default function ProductsLayout() {
 }
 </code></pre>
 <h3 id="step-3-update-the-root-tabs-layout">Step 3: Update the Root Tabs Layout <a class="anchor" aria-label="링크" href="#step-3-update-the-root-tabs-layout">#</a></h3>
-<p>Because we moved the root profile components into a subfolder, we must update our main tab controller file <code>app/(tabs)/_layout.tsx</code> so it targets the new folder directory name instead of the raw index file.</p>
+<p>Because we moved the product list into a subfolder, we must update our main tab controller file <code>app/(tabs)/_layout.tsx</code> so it targets the new folder directory name instead of the raw index file.</p>
 <ol>
 <li>Open <code>app/(tabs)/_layout.tsx</code>.</li>
 <li>Locate the first <code>&lt;Tabs.Screen&gt;</code> entry where <code>name=&quot;index&quot;</code>.</li>
@@ -470,11 +492,7 @@ export default function ProductsLayout() {
     headerShown: false, // Hides the outer tab header to prevent double-headers!
     tabBarIcon: ({ color }) =&gt; (
       &lt;SymbolView
-        name={{
-          ios: 'cart.fill',
-          android: 'shopping_cart',
-          web: 'shopping-cart',
-        }}
+        name={{ ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' }}
         tintColor={color}
         size={28}
       /&gt;
@@ -487,11 +505,47 @@ export default function ProductsLayout() {
 <ol>
 <li>Open <code>app/(tabs)/products/index.tsx</code>.</li>
 <li>Locate the <code>&lt;Link&gt;</code> component wrapping your <code>TouchableOpacity</code> card.</li>
-<li>Change the explicit root path link from <code>href={&quot;/product/&quot; + item.id}</code> to a dynamic, localized route template:</li>
+<li>Change the link from <code>/product/${item.id}</code> (the old root-level folder) to <code>/products/${item.id}</code>:</li>
 </ol>
 <pre class="hl"><code class="language-text">&lt;Link href={`/products/${item.id}`} asChild&gt;
 </code></pre>
+<h3 id="step-5-redirect-the-root-path">Step 5: Redirect the Root Path <a class="anchor" aria-label="링크" href="#step-5-redirect-the-root-path">#</a></h3>
+<p>The product list used to be <code>app/(tabs)/index.tsx</code>, the root path <code>/</code>. Now that it lives at <code>app/(tabs)/products/index.tsx</code>, its path is <code>/products</code>, and no file matches <code>/</code> any more. The app opens at <code>/</code>, so without one more file it starts on an <strong>Unmatched Route</strong> screen.</p>
+<ol>
+<li>Inside <code>app/(tabs)/</code>, create a new file named <code>index.tsx</code> (the old file name, now a small redirect).</li>
+<li>Paste the following code into it:</li>
+</ol>
+<pre class="hl"><code class="language-text">import { Redirect } from 'expo-router';
+
+export default function Index() {
+  // Nothing else lives at "/" now, so send the user to the product list.
+  return &lt;Redirect href="/products" /&gt;;
+}
+</code></pre>
+<ol start="3">
+<li>Every file in <code>(tabs)</code> gets a tab, but this one should not. Open <code>app/(tabs)/_layout.tsx</code> and add this line just inside <code>&lt;Tabs&gt;</code>, above the <code>products</code> screen:</li>
+</ol>
+<pre class="hl"><code class="language-text">&lt;Tabs.Screen name="index" options={{ href: null }} /&gt;
+</code></pre>
+<p><code>&lt;Redirect&gt;</code> replaces the current screen with the one in <code>href</code> as soon as it renders, so the app opens straight on the Products tab. <code>href: null</code> keeps the screen but hides its tab button.</p>
+<p>💡 Why inside <code>(tabs)</code> and not <code>app/index.tsx</code>? The template's root <code>_layout.tsx</code> anchors its stack on <code>(tabs)</code> (<code>unstable_settings</code>), so a redirect at the root puts a second copy of the tabs on top of the first, and the Products header shows a back arrow on the very first screen.</p>
+<p>Your finished <code>app/</code> directory now looks like this:</p>
+<pre class="hl"><code class="language-text">app/
+├── _layout.tsx          &lt;-- Global Root Layout file
+├── (tabs)/
+│   ├── _layout.tsx      &lt;-- The global tab bar controller
+│   ├── index.tsx        &lt;-- Redirects "/" to "/products" (no tab button)
+│   ├── products/
+│   │   ├── _layout.tsx  &lt;-- The Products tab's Stack
+│   │   ├── index.tsx    &lt;-- The product list. Maps to route: /products
+│   │   └── [id].tsx     &lt;-- Product details. Maps to route: /products/42
+│   └── settings.tsx     &lt;-- Settings tab. Maps to route: /settings
+├── +html.tsx
+├── +not-found.tsx
+└── modal.tsx
+</code></pre>
 <p>Save all open files and press <code>r</code> in your terminal to clear the caching bundle.</p>
+<p>💡 Moving files while <code>npx expo start</code> is running can leave a red squiggle under a correct <code>href</code>, because Expo writes the list of routes into a type file that can fall behind. Stop the server (<code>Ctrl+C</code>) and start it again.</p>
 <h2 id="summary-what-you-learned">Summary: What You Learned <a class="anchor" aria-label="링크" href="#summary-what-you-learned">#</a></h2>
 <p>Here is a summary of the core concepts, tools, and structural patterns you mastered in this lesson:</p>
 <h3 id="1-file-based-routing-with-expo-router">1. File-Based Routing with Expo Router <a class="anchor" aria-label="링크" href="#1-file-based-routing-with-expo-router">#</a></h3>

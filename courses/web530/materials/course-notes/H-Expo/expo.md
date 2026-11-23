@@ -61,10 +61,10 @@ If you haven't already done so, please follow the steps outlined in [Setup Tools
 
 1. Start VS Code.
 2. Choose `File`, `Open Folder...`. It is recommended you choose an empty folder however you will create a new folder for your application in the next step.
-3. Type `npx create-expo-app myapp --template blank` (where `myapp` refers to the name of the application folder you want to create).
+3. Type `npx create-expo-app@latest myapp --template blank@sdk-58` (where `myapp` refers to the name of the application folder you want to create).
 
 * `Ok to proceed? (y)` - You may be asked to install packages, press `y` or `ENTER` to install the packages and proceed.
-* `Select an Expo SDK version` - Choose `For learning with Expo Go (SDK 54)`.
+* `@sdk-58` picks Expo SDK 58, the version the Expo Go app in the App Store and Google Play runs. Expo Go can only open projects made for its own SDK version.
 * The installation may take a minute or two to complete.
 
 4. Move into the project folder: `cd myapp`.

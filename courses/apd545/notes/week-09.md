@@ -41,6 +41,9 @@
 | 3 | [try-with-resources (Java 7)](#practice-3) | 파일 복사 프로그램을 try-with-resources로 쓰기 (입력, 출력 스트림 두 개) |
 | 4 | [De-Serialization](#practice-4) | BankAccount를 Serializable로 만들어 writeObject로 저장하고 readObject로 다시 읽기 (transient 필드가 null로 돌아오는지도 확인) |
 | 5 | [RandomAccessFile](#practice-5) | int 5개를 쓰고 seek(8)로 세 번째 int를 읽어 20, 포인터 12, 길이 20인지 확인 |
+| 6 | [Example: FileStudentRepository (CSV with BufferedReader and BufferedWriter)](#practice-6) | loadStudents와 saveStudents를 직접 쳐서 readLine 반복문, split, newLine, try-with-resources 익히기 |
+| 7 | [Example: JsonStudentRepository (Jackson ObjectMapper)](#practice-7) | ObjectMapper로 writeValue, readValue + TypeReference 쳐 보기 (pom에 jackson-databind 추가) |
+| 8 | [Example: AppModule (@Named bindings)](#practice-8) | 같은 인터페이스를 csv, json 두 이름으로 bind하고 StudentService 생성자에서 @Named로 받기 |
 
 나머지 👀 표시는 읽고 이해만 하면 돼요. 같은 개념을 위 예제에서 이미 타이핑해요.
 
@@ -50,6 +53,8 @@
 
 - 1. 📑 강의 슬라이드: Week 9 · Segment 1. IO Basics: Files and Streams
 - 2. 📑 강의 슬라이드: Week 9 · Segment 2. Reading and Writing Whole Objects
+- 3. 💻 교수님 샘플 코드: Week 9 샘플 코드: WK_9_ReadAndWriteJSON (CSV + JSON 저장, Guice @Named)
+- 4. 💻 교수님 샘플 코드: Week 9 샘플 코드: WK_9_readwrite_DI_repo_XML (CSV + XML 저장, JAXB)
 - 🧩 이번 주 토이 프로젝트: CafeOrder Week 9
 - ✅ 시험 대비 체크리스트 (Week 9)
 - ✍️ 손으로 써 보기
@@ -491,9 +496,1010 @@ raf.close();
 
 ---
 
+## 3. 💻 교수님 샘플 코드: Week 9 샘플 코드: WK_9_ReadAndWriteJSON (CSV + JSON 저장, Guice @Named)
+
+<div class="sum" data-kind="type">
+
+**🧭 먼저 한국어로** · ⌨️ IntelliJ에서 직접 쳐 보기
+
+교수님이 수업 시간에 만든 **Week 9 메인 예제**예요. 학생 목록(TableView)을 **CSV**(BufferedReader/BufferedWriter, 슬라이드의 텍스트 스트림)와 **JSON**(Jackson 라이브러리) 두 형식으로 저장하고 불러와요. 저장 방식이 두 개라서 Guice의 **`@Named`**로 같은 인터페이스의 구현 두 개를 구분해요. Quiz(Week 9)에서 슬라이드 + 이 코드가 같이 나올 수 있으니 꼭 쳐 보세요.
+
+**이 챕터 구성**
+
+- 👀 **Project Structure**: Week 7 Player 예제와 같은 계층 구조예요: `models`(Student) → `repositories`(파일 읽고 쓰기) → `services`(검증 + 저장소 고르기) → `controllers`(화면).
+- ⌨️ **Example: Student model**: 평범한 POJO예요(필드 3개 + getter/setter).
+- ⌨️ **Example: IStudentRepository**: "저장소는 이 두 가지를 할 수 있어야 한다"는 계약이에요.
+- ⌨️ **[Example: FileStudentRepository (CSV with BufferedReader and BufferedWriter)](#practice-6)**:  (⌨️ loadStudents와 saveStudents를 직접 쳐서 readLine 반복문, split, newLine, try-with-resources 익히기)
+- ⌨️ **[Example: JsonStudentRepository (Jackson ObjectMapper)](#practice-7)**:  (⌨️ ObjectMapper로 writeValue, readValue + TypeReference 쳐 보기 (pom에 jackson-databind 추가))
+- ⌨️ **[Example: AppModule (@Named bindings)](#practice-8)**:  (⌨️ 같은 인터페이스를 csv, json 두 이름으로 bind하고 StudentService 생성자에서 @Named로 받기)
+- ⌨️ **Example: StudentService (validation + two repositories)**: 생성자에 `@Named("csv")`, `@Named("json")` 저장소 두 개를 주입받아요.
+- ⌨️ **Example: StudentController**: 화면 쪽이에요. 시험에 나올 만한 부분만 골라 볼게요.
+- ⌨️ **Example: HelloApplication**: Week 7과 같은 시작 코드예요: `Guice.createInjector(new AppModule())` → FXMLLoader에 `setControllerFactory(injector::getInstance)` → Scene → show.
+- ⌨️ **Example: module-info.java**: `requires com.fasterxml.jackson.databind;`: Jackson 사용.
+- ⌨️ **Example: student-view.fxml (buttons)**: ⚠️ 교수님 코드의 작은 실수: JSON 프로젝트인데 버튼 글자가 "Save XML", "Load XML"이에요(`onAction`은 `#saveStudentJSON`, `#loadStudentJSON`).
+
+</div>
+
+> 원문 출처: APD545 Week 9 교수님 샘플 코드 WK_9_ReadAndWriteJSON (Blackboard In-class examples), 주요 파일 발췌. import 문은 생략
+
+### 💻 Project Structure
+
+```text
+src/main/java/ca/senecacollege/application/
+  wk_9_readandwritejson/  HelloApplication.java, Launcher.java
+  di/                     AppModule.java
+  models/                 Student.java
+  repositories/           IStudentRepository, FileStudentRepository (CSV), JsonStudentRepository (Jackson)
+  services/               StudentService.java
+  controllers/            StudentController.java
+src/main/resources/.../student-view.fxml  (TableView + TextField 3개 + 버튼 7개)
+pom.xml: javafx-controls, javafx-fxml 21.0.6, guice 7.0.0, jackson-databind 2.19.2
+```
+
+**🇰🇷 한글 해설**
+
+Week 7 Player 예제와 같은 계층 구조예요: `models`(Student) → `repositories`(파일 읽고 쓰기) → `services`(검증 + 저장소 고르기) → `controllers`(화면). 이번 주 새로 들어온 건 **repositories 안의 파일 입출력**이에요.
+
+pom.xml에 `jackson-databind`가 추가됐어요. JSON을 직접 문자열로 만들지 않고 라이브러리에 맡기는 거예요.
+
+### 💻 Example: Student model
+
+```java
+
+public class Student {
+    private String id;
+    private String name;
+    private int age;
+
+    public Student() {
+    }
+
+    public Student(String id, String name, int age) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getAge() {
+        return age;
+    }
+
+    public void setAge(int age) {
+        this.age = age;
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+평범한 POJO예요(필드 3개 + getter/setter). 중요한 점 두 가지:
+
+- **인자 없는 생성자 `Student()`**가 있어요. Jackson이 JSON을 읽을 때 빈 객체를 먼저 `new Student()`로 만들고 `setId`, `setName`, `setAge`로 값을 채우거든요. 없으면 읽기에서 에러가 나요.
+- `Serializable`이 **아니에요**. JSON, CSV는 사람이 읽는 **텍스트** 저장이라 Java 직렬화(ObjectOutputStream)와 상관없어요. 슬라이드 Segment 2와 비교 포인트예요.
+
+### 💻 Example: IStudentRepository
+
+```java
+
+
+
+public interface IStudentRepository {
+
+    List<Student> loadStudents(File file) throws Exception;
+    void saveStudents(File file, List<Student> students) throws Exception;
+}
+```
+
+**🇰🇷 한글 해설**
+
+"저장소는 이 두 가지를 할 수 있어야 한다"는 **계약**이에요. 파라미터가 `File`이라서 어떤 파일에 저장할지는 바깥(컨트롤러의 FileChooser)이 정해요.
+
+`throws Exception`: 구현마다 던지는 예외가 달라서(CSV는 IOException, JSON은 Jackson 예외) 가장 넓게 적었어요. 그래서 부르는 쪽은 `try/catch (Exception e)`로 받아요.
+
+### 💻 Example: FileStudentRepository (CSV with BufferedReader and BufferedWriter)
+
+
+<p class="typeit" id="practice-6">⌨️ <b>이 코드는 IntelliJ에서 직접 쳐 보세요</b>: loadStudents와 saveStudents를 직접 쳐서 readLine 반복문, split, newLine, try-with-resources 익히기</p>
+
+```java
+
+
+
+public class FileStudentRepository implements IStudentRepository {
+
+    @Override
+    public List<Student> loadStudents(File file) {
+        List<Student> students = new ArrayList<>();
+        if(file == null) {return students;}
+
+        try(BufferedReader br = new BufferedReader(new FileReader(file))) {
+            String line;
+            while((line = br.readLine())!= null){
+                //Split the comma-separated values
+                String[] split = line.split(",");
+                if(split.length == 3){
+                    students.add(new Student(split[0],split[1],Integer.parseInt(split[2])));
+                }
+            }
+        }catch(IOException ex){ex.printStackTrace();}
+
+        return students;
+    }
+
+    @Override
+    public void saveStudents(File file, List<Student> students) {
+        if(file == null) {return;}
+
+        try(BufferedWriter bw = new BufferedWriter(new FileWriter(file))){
+
+            for(Student s : students){
+                //Manually construct the csv like format
+                bw.write(s.getId()+","+s.getName()+","+s.getAge());
+                bw.newLine();
+            }
+        }catch(IOException ex){ex.printStackTrace();}
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+슬라이드 Segment 1의 텍스트 스트림이 그대로 나와요.
+
+**읽기 (`loadStudents`)**
+- `new BufferedReader(new FileReader(file))`: FileReader(문자 스트림)를 BufferedReader로 **감싸기(chain)**. 슬라이드의 "Buffering and Chained Streams".
+- `while ((line = br.readLine()) != null)`: 한 줄씩. 파일 끝이면 `readLine()`이 **null**. 시험 단골 반복문 모양이에요.
+- `line.split(",")` → `"S1,Ann,20"`이 `["S1", "Ann", "20"]`. 나이는 문자열이라 `Integer.parseInt`.
+- `if (split.length == 3)`: 칸 수가 안 맞는 줄은 건너뛰어 앱이 죽지 않게.
+
+**쓰기 (`saveStudents`)**
+- `new BufferedWriter(new FileWriter(file))`: 기본은 **덮어쓰기**. 이어쓰려면 `new FileWriter(file, true)`.
+- `bw.write(...)` 후 `bw.newLine()`: 줄바꿈은 자동이 아니에요. (PrintWriter였다면 `println` 한 번.)
+
+**둘 다 try-with-resources**라서 블록이 끝나면 자동으로 `close()` → 버퍼에 남은 내용도 파일로 나가요(flush). close를 안 하면 마지막 내용이 파일에 안 써질 수 있다는 슬라이드 함정과 연결돼요.
+
+⚠️ 이 CSV는 이름에 쉼표가 들어가면(`"Kim, Ann"`) 칸이 4개로 쪼개져서 그 줄이 사라져요. 간단한 CSV의 한계예요.
+
+### 💻 Example: JsonStudentRepository (Jackson ObjectMapper)
+
+
+<p class="typeit" id="practice-7">⌨️ <b>이 코드는 IntelliJ에서 직접 쳐 보세요</b>: ObjectMapper로 writeValue, readValue + TypeReference 쳐 보기 (pom에 jackson-databind 추가)</p>
+
+```java
+
+
+
+public class JsonStudentRepository implements IStudentRepository {
+    //the core class in Jackson for reading/writting JSON
+    private ObjectMapper mapper;
+    public JsonStudentRepository() {
+        mapper = new ObjectMapper();
+        //Enable pretty printing so the JSON is readable in a text editor
+        mapper.enable(SerializationFeature.INDENT_OUTPUT);
+    }
+
+    @Override
+    public List<Student> loadStudents(File file) throws Exception{
+        if(file == null || !file.exists()) {return new ArrayList<>();}
+
+        return mapper.readValue(file, new TypeReference<List<Student>>() {});
+
+
+    }
+
+    @Override
+    public void saveStudents(File file, List<Student> students) throws Exception {
+        if(file== null) return;
+
+        mapper.writeValue(file,students);
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+**Jackson**의 `ObjectMapper`가 객체 ↔ JSON 변환을 다 해 줘요. 한 줄씩 쓰는 CSV와 달리 **리스트 통째로** 저장하고 읽어요(직렬화와 비슷한 느낌, 하지만 결과는 사람이 읽을 수 있는 텍스트).
+
+- `mapper.enable(SerializationFeature.INDENT_OUTPUT)`: 줄바꿈과 들여쓰기로 예쁘게(pretty print) 저장.
+- `mapper.writeValue(file, students)`: 리스트 → `[ { "id": "S1", "name": "Ann", "age": 20 }, ... ]`. getter 이름(`getName` → `"name"`)으로 키를 정해요.
+- `mapper.readValue(file, new TypeReference<List<Student>>() {})`: JSON → `List<Student>`.
+
+**왜 `TypeReference`?** Java 제네릭은 실행할 때 타입 정보가 지워져요(type erasure). `List.class`만 주면 Jackson은 "무슨 List인지" 몰라서 `Student` 대신 `LinkedHashMap`으로 채워요. 끝의 `{}`는 **익명 클래스**를 만들어 `List<Student>`라는 타입 정보를 남기는 트릭이에요.
+
+`file == null || !file.exists()`면 빈 리스트: 파일이 없어도 앱이 죽지 않게.
+
+### 💻 Example: AppModule (@Named bindings)
+
+
+<p class="typeit" id="practice-8">⌨️ <b>이 코드는 IntelliJ에서 직접 쳐 보세요</b>: 같은 인터페이스를 csv, json 두 이름으로 bind하고 StudentService 생성자에서 @Named로 받기</p>
+
+```java
+
+
+public class AppModule extends AbstractModule {
+    @Override
+    protected void configure() {
+
+        bind(IStudentRepository.class)
+                .annotatedWith(Names.named("csv"))
+                .to(FileStudentRepository.class);
+
+        bind(IStudentRepository.class)
+                .annotatedWith(Names.named("json"))
+                .to(JsonStudentRepository.class);
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+문제: 인터페이스 `IStudentRepository` 하나에 구현이 **두 개**(CSV, JSON). `bind(IStudentRepository.class).to(...)`를 두 번 쓰면 Guice가 어느 걸 줘야 할지 몰라 에러가 나요.
+
+해결: **이름표 붙이기**. `.annotatedWith(Names.named("csv"))`, `.annotatedWith(Names.named("json"))`. 받는 쪽은 `@Named("csv")`로 어떤 이름표를 원하는지 말해요. 문자열이 정확히 같아야 해요(오타 나면 실행할 때 Guice 에러).
+
+### 💻 Example: StudentService (validation + two repositories)
+
+```java
+
+
+
+public class StudentService {
+
+    private IStudentRepository csvRepo;
+    private IStudentRepository jsonRepo;
+
+    @Inject
+    public StudentService(@Named("csv")IStudentRepository csvRepo,
+                          @Named("json")IStudentRepository jsonRepo) {
+        this.csvRepo = csvRepo;
+        this.jsonRepo = jsonRepo;
+    }
+
+    public void validateStudent(Student student) {
+        if(student.getName() == null || student.getName().trim().isEmpty()){
+            throw new IllegalArgumentException("Student name cannot be empty");
+        }
+        if(student.getAge() <16 || student.getAge() > 100){
+            throw new IllegalArgumentException("Student age must be between 16 and 100");
+        }
+    }
+
+    public void saveToCSV(File file, List<Student> students) throws Exception {
+         csvRepo.saveStudents(file, students);
+    }
+
+    public List<Student> loadFromCSV(File file) throws Exception {
+        return csvRepo.loadStudents(file);
+    }
+
+    public List<Student> loadFromJSON(File file) throws Exception {
+        return jsonRepo.loadStudents(file);
+    }
+
+    public void saveToJSON(File file, List<Student> students) throws Exception {
+        jsonRepo.saveStudents(file, students);
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+- 생성자에 `@Named("csv")`, `@Named("json")` 저장소 두 개를 주입받아요. 컨트롤러는 Service만 알고, 어떤 클래스가 파일을 쓰는지는 몰라요(Week 3, 5의 Service Layer).
+- `validateStudent`: 이름이 비었거나 나이가 16~100 밖이면 **`IllegalArgumentException`**을 던져요. 검증 규칙을 컨트롤러가 아니라 서비스에 둔 이유: 화면이 바뀌어도 규칙은 그대로 재사용.
+- 나머지 4개 메서드는 알맞은 저장소에 그대로 넘기기(위임).
+
+### 💻 Example: StudentController
+
+```java
+
+
+
+public class StudentController {
+
+    @FXML
+    private TableColumn<Student, Integer> colAge;
+
+    @FXML
+    private TableColumn<Student, String> colId;
+
+    @FXML
+    private TableColumn<Student, String> colName;
+
+    @FXML
+    private TableView<Student> tableView;
+
+    @FXML
+    private TextField txtAge;
+
+    @FXML
+    private TextField txtId;
+
+    @FXML
+    private TextField txtName;
+
+    private ObservableList<Student> studentList;
+    private File currentFile;
+    private final StudentService studentService;
+
+    @Inject
+    public StudentController(StudentService studentService) {
+        this.studentService = studentService;
+    }
+
+    @FXML
+    public void initialize() {
+        studentList =  FXCollections.observableArrayList();
+        tableView.setItems(studentList);
+
+        colId.setCellValueFactory(
+                data->new javafx.beans.property.SimpleStringProperty
+                        (data.getValue().getId()));
+        colName.setCellValueFactory(
+                data->new javafx.beans.property.SimpleStringProperty
+                        (data.getValue().getName()));
+
+        colAge.setCellValueFactory(
+                data -> new javafx.beans.property.SimpleIntegerProperty(
+                        data.getValue().getAge()).asObject());
+
+        tableView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+
+            if(newVal != null) {
+                txtId.setText(newVal.getId());
+                txtName.setText(newVal.getName());
+                txtAge.setText(String.valueOf(newVal.getAge()));
+            }else {
+                clearFields();
+            }
+        });
+    }
+
+    @FXML
+    void addStudent(ActionEvent event) {
+        try{
+            Student s = new  Student(txtId.getText(),
+                                        txtName.getText(),
+                                        Integer.parseInt(txtAge.getText()));
+
+            studentService.validateStudent(s);
+            studentList.add(s);
+            clearFields();
+            tableView.refresh();
+        }catch (NumberFormatException e){showError("Age must be a valid Number");}
+        catch (IllegalArgumentException e) {showError(e.getMessage());}
+
+    }
+
+    @FXML
+    void deleteStudent(ActionEvent event) {
+
+        Student selected = tableView.getSelectionModel().getSelectedItem();
+        if(selected!=null){
+            studentList.remove(selected);
+        }
+    }
+
+    @FXML
+    void loadStudentJSON(ActionEvent event) {
+        try{
+            File file = chooseFile("Open Student File (JSON)","*.json");
+            if(file!=null){
+
+                studentList.setAll(studentService.loadFromJSON(file));
+                clearFields();
+            }
+        }catch (Exception e){showError("Error Loading JSON: " + e.getMessage());}
+    }
+
+    @FXML
+    void loadStudents(ActionEvent event) {
+        try{
+            File file = chooseFile("Open Student File (CSV)","*.csv");
+            if(file!=null){
+                currentFile = file;
+                studentList.setAll(studentService.loadFromCSV(file));
+                clearFields();
+            }
+        }catch (Exception e){showError("Error Loading CSV: " + e.getMessage());}
+    }
+
+    @FXML
+    void saveStudentJSON(ActionEvent event) {
+        try{
+            File file = chooseSaveFile("Save Student JSON File (Json)","*.json","student.json");
+            if(file!=null){
+                studentService.saveToJSON(file,studentList);
+
+            }
+        }catch (Exception e){showError("Error Saving JSON: " + e.getMessage());}
+    }
+
+    @FXML
+    void saveStudents(ActionEvent event) {
+        try{
+            if(currentFile == null) {
+                currentFile = chooseSaveFile("Save Student CSV File (CSV)", "*.csv", "student.csv");
+            }
+            if(currentFile!=null){
+                studentService.saveToCSV(currentFile,studentList);
+
+            }
+        }catch (Exception e){showError("Error Saving CSV: " + e.getMessage());}
+    }
+
+    @FXML
+    void updateStudent(ActionEvent event) {
+
+        Student selected =  tableView.getSelectionModel().getSelectedItem();
+        if(selected != null) {
+            try{
+                //create a temporary student to valideate the rules
+                Student temp = new Student(txtId.getText(),txtName.getText(),Integer.parseInt(txtAge.getText()));
+                studentService.validateStudent(temp);
+
+                selected.setId(temp.getId());
+                selected.setName(temp.getName());
+                selected.setAge(temp.getAge());
+
+                tableView.refresh();
+                clearFields();
+            }catch (NumberFormatException e){showError("Age must be a valid Number");}
+            catch (IllegalArgumentException e) {showError(e.getMessage());}
+        }
+    }
+
+    //Helper Functions
+
+    private void clearFields(){
+        txtId.clear();
+        txtName.clear();
+        txtAge.clear();
+    }
+
+    private void showError(String message){
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Input Error");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private File chooseFile(String title, String extension){
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle(title);
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(extension+" Files", extension));
+        return fileChooser.showOpenDialog(tableView.getScene().getWindow());
+    }
+
+    private File chooseSaveFile(String title, String extension, String defaultName){
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle(title);
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(extension+" Files", extension));
+        fileChooser.setInitialFileName(defaultName);
+        return fileChooser.showSaveDialog(tableView.getScene().getWindow());
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+화면 쪽이에요. 시험에 나올 만한 부분만 골라 볼게요.
+
+- `@Inject` 생성자로 `StudentService`를 받아요. FXML이 컨트롤러를 만들 때 `setControllerFactory(injector::getInstance)` 덕분에 Guice가 만들어 줘요.
+- `initialize()`: `setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getId()))`. Student 필드가 Property가 아니라 그냥 String이라서 **그때그때 Property로 감싸서** 보여줘요. 나이는 `SimpleIntegerProperty(...).asObject()`: `TableColumn<Student, Integer>`는 `ObservableValue<Integer>`가 필요한데 IntegerProperty는 `ObservableValue<Number>`라서 `asObject()`로 맞춰요.
+- `addStudent`: `Integer.parseInt`가 실패하면 **`NumberFormatException`**, 검증 실패면 **`IllegalArgumentException`**. catch를 두 개 썼어요. 참고: NumberFormatException은 IllegalArgumentException의 **자식**이라 순서를 바꾸면 컴파일 에러(unreachable catch)예요. 슬라이드의 FileNotFoundException/IOException 순서 문제와 같은 원리!
+- `chooseFile`, `chooseSaveFile`: Week 6 FileChooser. `ExtensionFilter`로 `*.csv`/`*.json`만 보이게, `setInitialFileName`으로 기본 이름. 창 주인은 `tableView.getScene().getWindow()`.
+- `saveStudents`(CSV): `currentFile`이 있으면 묻지 않고 **같은 파일에 덮어쓰기**("저장"), 없을 때만 저장 대화상자("다른 이름으로 저장" 느낌).
+- `updateStudent`: 임시 Student로 먼저 검증하고 통과하면 선택된 객체를 바꾼 뒤 `tableView.refresh()`. 필드가 Property가 아니라 자동 갱신이 안 되니까 직접 새로고침해요.
+
+### 💻 Example: HelloApplication
+
+```java
+public class HelloApplication extends Application {
+    @Override
+    public void start(Stage stage) throws IOException {
+        Injector injector = Guice.createInjector(new AppModule());
+
+        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("student-view.fxml"));
+        fxmlLoader.setControllerFactory(injector::getInstance);
+
+        Scene scene = new Scene(fxmlLoader.load());
+        stage.setTitle("JavaDx CRUD with File Chooser, JSON, CSV and DI");
+        stage.setScene(scene);
+        stage.show();
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+Week 7과 같은 시작 코드예요: `Guice.createInjector(new AppModule())` → FXMLLoader에 `setControllerFactory(injector::getInstance)` → Scene → show.
+
+### 💻 Example: module-info.java
+
+```java
+module ca.senecacollege.application.wk_9_readandwritejson {
+    requires javafx.controls;
+    requires javafx.fxml;
+    requires com.google.common;
+    requires com.fasterxml.jackson.databind;
+    requires com.google.guice;
+
+    opens ca.senecacollege.application.wk_9_readandwritejson to javafx.fxml;
+    exports ca.senecacollege.application.wk_9_readandwritejson;
+
+    exports ca.senecacollege.application.controllers;
+    opens ca.senecacollege.application.controllers to javafx.fxml;
+
+    exports ca.senecacollege.application.repositories to com.google.guice;
+    exports ca.senecacollege.application.services to com.google.guice;
+
+    opens ca.senecacollege.application.models to com.fasterxml.jackson.databind;
+}
+```
+
+**🇰🇷 한글 해설**
+
+새로 들어온 두 줄을 보세요.
+
+- `requires com.fasterxml.jackson.databind;`: Jackson 사용.
+- `opens ca.senecacollege.application.models to com.fasterxml.jackson.databind;`: Jackson이 **리플렉션**으로 Student의 생성자와 getter/setter를 불러야 해서 models 패키지를 열어 줘요. 빠지면 `InaccessibleObjectException`류 에러가 나요. (FXML이 controllers를 `opens`로 여는 것과 같은 이유.)
+
+### 💻 Example: student-view.fxml (buttons)
+
+```xml
+<Button onAction="#addStudent" prefHeight="30.0" prefWidth="120.0" text="Add" />
+<Button onAction="#updateStudent" prefHeight="30.0" prefWidth="120.0" text="Update" />
+<Button onAction="#deleteStudent" prefHeight="30.0" prefWidth="120.0" text="Delete" />
+<Button onAction="#loadStudents" prefHeight="30.0" prefWidth="120.0" text="Load CSV" />
+<Button onAction="#saveStudents" prefHeight="30.0" prefWidth="120.0" text="Save CSV" />
+<Button mnemonicParsing="false" onAction="#saveStudentJSON" prefHeight="30.0" prefWidth="120.0" text="Save XML" />
+<Button mnemonicParsing="false" onAction="#loadStudentJSON" prefHeight="30.0" prefWidth="120.0" text="Load XML" />
+```
+
+**🇰🇷 한글 해설**
+
+⚠️ 교수님 코드의 작은 실수: JSON 프로젝트인데 버튼 글자가 **"Save XML", "Load XML"**이에요(`onAction`은 `#saveStudentJSON`, `#loadStudentJSON`). XML 프로젝트에서 복사해 와서 글자만 안 바꾼 거예요. 동작은 JSON이 맞아요. `onAction="#메서드이름"`이 컨트롤러의 `@FXML` 메서드와 연결된다는 것만 확인하세요.
+
+
+---
+
+## 4. 💻 교수님 샘플 코드: Week 9 샘플 코드: WK_9_readwrite_DI_repo_XML (CSV + XML 저장, JAXB)
+
+<div class="sum" data-kind="read">
+
+**🧭 먼저 한국어로** · 👀 읽고 이해하기 (타이핑 안 해도 돼요)
+
+같은 학생 앱의 **XML 버전**이에요. JSON 대신 **JAXB**(Jakarta XML Binding)로 `<students><student>...</student></students>` 형태로 저장해요. 구조는 JSON 버전과 거의 같아서 **다른 점만** 보면 돼요. 컨트롤러에 DI를 망가뜨리는 코드가 있어서 "버그 찾기"용으로도 좋아요.
+
+**이 챕터 구성**
+
+- 👀 **Project Structure**: JSON 버전과 같은 계층이에요. 다른 점은 `models`에 `StudentListWrapper`가 하나 더 있고, 저장 라이브러리가 Jackson 대신 JAXB(`jakarta.xml.bind-api` + `jaxb-runtime`)라는 것.
+- ⌨️ **Example: Student model with JAXB annotations**: `@XmlRootElement(name = "student")`: 이 클래스가 XML 요소 `<student>`가 될 수 있다.
+- ⌨️ **Example: StudentListWrapper (XML root)**: XML 문서는 루트 요소가 딱 하나여야 해요. `List<Student>`를 그냥 저장하면 루트가 없으니까, 리스트를 감싸는 클래스를 만들어 `<students>`를 루트로 삼아요.
+- ⌨️ **Example: XmlStudentRepository (Marshaller and Unmarshaller)**: Marshal = 객체 → XML (저장). `context.createMarshaller()` → `marshal(new StudentListWrapper(students), file)`.
+- ⌨️ **Example: AppModule (csv and xml)**: JSON 버전과 같은 `@Named` 방식으로 `"csv"`, `"xml"` 두 구현을 bind해요.
+- ⌨️ **Example: StudentController (@Named constructor)**: 이 버전은 Service 없이 컨트롤러가 저장소 두 개를 `@Named("csv")`, `@Named("xml")`로 직접 받아요.
+- ⌨️ **Example: module-info.java**: `requires jakarta.xml.bind;`와 `opens ...models to jakarta.xml.bind;`.
+
+</div>
+
+> 원문 출처: APD545 Week 9 교수님 샘플 코드 WK_9_readwrite_DI_repo_XML (Blackboard In-class examples), 주요 파일 발췌. import 문은 생략
+
+### 💻 Project Structure
+
+```text
+src/main/java/ca/senecacollege/application/
+  wk_9_readwrite_di_repo/  HelloApplication.java, Launcher.java
+  di/                      AppModule.java
+  models/                  Student.java, StudentListWrapper.java
+  repository/              IStudentRepository, FileStudentRepository (CSV), XmlStudentRepository (JAXB)
+  services/                StudentService.java (이 버전에서는 안 씀)
+  controllers/             StudentController.java
+pom.xml: javafx 21.0.6, guice 7.0.0, jakarta.xml.bind-api 4.0.0, jaxb-runtime 4.0.4
+```
+
+**🇰🇷 한글 해설**
+
+JSON 버전과 같은 계층이에요. 다른 점은 `models`에 **`StudentListWrapper`**가 하나 더 있고, 저장 라이브러리가 Jackson 대신 **JAXB**(`jakarta.xml.bind-api` + `jaxb-runtime`)라는 것.
+
+### 💻 Example: Student model with JAXB annotations
+
+```java
+
+/*
+* @XmlAccessorType(XmlAccessType.FIELD)
+- Purpose: Controls how JAXB accesses your class’s data.
+- Effect: Tells JAXB to use fields directly (instead of getters/setters) when reading/writing XML.
+- Why it matters:
+- With XmlAccessType.FIELD, JAXB looks at the actual member variables (private String id;) and maps them to XML.
+- If you used XmlAccessType.PROPERTY, JAXB would instead look at public getters/setters.
+- If you used XmlAccessType.NONE, nothing is automatically mapped unless you explicitly annotate each field.
+* */
+@XmlRootElement(name = "student")
+@XmlAccessorType(XmlAccessType.FIELD)
+public class Student {
+    private String id;
+    private String name;
+    private int age;
+
+    public Student(){}
+    public Student(String id, String name, int age) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+    }
+
+    // Getters & setters
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public int getAge() { return age; }
+    public void setAge(int age) { this.age = age; }
+
+
+}
+```
+
+**🇰🇷 한글 해설**
+
+- `@XmlRootElement(name = "student")`: 이 클래스가 XML 요소 `<student>`가 될 수 있다.
+- `@XmlAccessorType(XmlAccessType.FIELD)`: getter/setter 말고 **필드를 직접** 읽고 써라. (`PROPERTY`면 public getter/setter, `NONE`이면 직접 표시한 것만.) 교수님 주석에 세 가지 비교가 있어요.
+- **인자 없는 생성자 필수**: JAXB도 Jackson처럼 빈 객체를 먼저 만들고 값을 채워요.
+
+### 💻 Example: StudentListWrapper (XML root)
+
+```java
+
+
+@XmlRootElement(name = "students")
+@XmlAccessorType(XmlAccessType.FIELD)
+public class StudentListWrapper {
+    @XmlElement(name = "student")
+    private java.util.List<Student> students = new java.util.ArrayList<>();
+
+    public StudentListWrapper() {}
+    public StudentListWrapper(java.util.List<Student> students) {
+        this.students = students;
+    }
+
+    public java.util.List<Student> getStudents() { return students; }
+}
+```
+
+**🇰🇷 한글 해설**
+
+XML 문서는 **루트 요소가 딱 하나**여야 해요. `List<Student>`를 그냥 저장하면 루트가 없으니까, 리스트를 감싸는 클래스를 만들어 `<students>`를 루트로 삼아요. `@XmlElement(name = "student")`로 각 항목 태그 이름을 정해요.
+
+결과 파일 모양:
+
+```xml
+<students>
+    <student>
+        <id>S1</id>
+        <name>Ann</name>
+        <age>20</age>
+    </student>
+</students>
+```
+
+### 💻 Example: XmlStudentRepository (Marshaller and Unmarshaller)
+
+```java
+
+
+
+public class XmlStudentRepository implements IStudentRepository{
+    @Override
+    public List<Student> loadStudents(File file) throws Exception {
+        JAXBContext context = JAXBContext.newInstance(StudentListWrapper.class, Student.class);
+        Unmarshaller unmarshaller = context.createUnmarshaller();
+        StudentListWrapper list = (StudentListWrapper) unmarshaller.unmarshal(file);
+        return list.getStudents();
+    }
+
+    @Override
+    public void saveStudents(File file, List<Student> students) throws Exception {
+        JAXBContext context = JAXBContext.newInstance(StudentListWrapper.class, Student.class);
+        Marshaller marshaller = context.createMarshaller();
+        marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
+        marshaller.marshal(new StudentListWrapper(students), file);
+    }
+
+
+}
+```
+
+**🇰🇷 한글 해설**
+
+용어 두 개만 외우면 돼요.
+
+- **Marshal** = 객체 → XML (저장). `context.createMarshaller()` → `marshal(new StudentListWrapper(students), file)`. `JAXB_FORMATTED_OUTPUT`은 Jackson의 INDENT_OUTPUT과 같은 "예쁘게 저장".
+- **Unmarshal** = XML → 객체 (읽기). `(StudentListWrapper) unmarshaller.unmarshal(file)` → 반환형이 Object라 **캐스팅**(ObjectInputStream의 readObject와 같은 모양) → `getStudents()`.
+- `JAXBContext.newInstance(StudentListWrapper.class, Student.class)`: JAXB에게 다룰 클래스를 알려 주는 시작점.
+
+| | Java 직렬화 (슬라이드) | JSON (Jackson) | XML (JAXB) |
+| --- | --- | --- | --- |
+| 저장 | `writeObject` | `writeValue` | `marshal` |
+| 읽기 | `readObject` + 캐스팅 | `readValue` + TypeReference | `unmarshal` + 캐스팅 |
+| 파일 | 바이너리(사람이 못 읽음) | 텍스트 | 텍스트 |
+| 조건 | `Serializable` | 기본 생성자 + getter/setter | 기본 생성자 + `@XmlRootElement` |
+
+### 💻 Example: AppModule (csv and xml)
+
+```java
+
+
+public class AppModule extends AbstractModule {
+    /*@Override
+    protected void configure() {
+        bind(IStudentRepository.class).to(FileStudentRepository.class);
+        bind(StudentService.class);
+    }*/
+
+    //update configure so i can bind both repositories one with xml and one for csv
+    @Override
+    protected void configure() {
+        bind(IStudentRepository.class)
+                .annotatedWith(Names.named("csv"))
+                .to(FileStudentRepository.class);
+
+        bind(IStudentRepository.class)
+                .annotatedWith(Names.named("xml"))
+                .to(XmlStudentRepository.class);
+    }
+
+
+
+
+}
+```
+
+**🇰🇷 한글 해설**
+
+JSON 버전과 같은 `@Named` 방식으로 `"csv"`, `"xml"` 두 구현을 bind해요. 위쪽에 주석 처리된 `configure()`는 저장소가 하나였던 **이전 버전**(이름 없이 bind)이에요. 구현이 두 개가 되면서 이름표가 필요해진 과정을 보여 주는 거예요.
+
+### 💻 Example: StudentController (@Named constructor)
+
+```java
+public class StudentController {
+
+    @FXML
+    private TableColumn<Student, Integer> colAge;
+
+    @FXML
+    private TableColumn<Student, String> colId;
+
+    @FXML
+    private TableColumn<Student, String > colName;
+
+    @FXML
+    private TableView<Student> tableView;
+
+    @FXML
+    private TextField txtAge;
+
+    @FXML
+    private TextField txtId;
+
+    @FXML
+    private TextField txtName;
+
+    private ObservableList<Student> studentList;
+    //private final StudentService service;
+    private File currentFile;
+    private final IStudentRepository csvRepo;
+    private final IStudentRepository xmlRepo;
+
+    @Inject
+    public StudentController(@Named("csv") IStudentRepository csvRepo,
+                             @Named("xml") IStudentRepository xmlRepo) {
+        this.csvRepo = csvRepo;
+        this.xmlRepo = xmlRepo;
+    }
+
+    @FXML
+    public void initialize() {
+        studentList = FXCollections.observableArrayList();
+        tableView.setItems(studentList);
+
+        colId.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().getId()));
+        colName.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().getName()));
+        colAge.setCellValueFactory(data -> new javafx.beans.property.SimpleIntegerProperty(data.getValue().getAge()).asObject());
+        // Selection listener -> populate text fields
+        tableView.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+            if (newSel != null) {
+                txtId.setText(newSel.getId());
+                txtName.setText(newSel.getName());
+                txtAge.setText(String.valueOf(newSel.getAge()));
+            } else {
+                clearFields();
+            }
+        });
+
+
+    }
+
+    @FXML
+    private void addStudent() {
+        Student s = new Student(txtId.getText(), txtName.getText(), Integer.parseInt(txtAge.getText()));
+        studentList.add(s);
+        clearFields();
+    }
+
+    @FXML
+    private void updateStudent() {
+        Student selected = tableView.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            selected.setId(txtId.getText());
+            selected.setName(txtName.getText());
+            String ageText = txtAge.getText();
+            if (ageText != null && !ageText.isEmpty()) {
+                selected.setAge(Integer.parseInt(ageText));
+            }
+            tableView.refresh();
+            clearFields();
+        }
+    }
+
+    @FXML
+    private void deleteStudent() {
+        Student selected = tableView.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            studentList.remove(selected);
+        }
+    }
+
+
+
+    @FXML
+    void loadStudents(ActionEvent event) throws Exception {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Open Student File");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("CSV Files (*.csv)", "*.csv")
+        );
+        currentFile = chooser.showOpenDialog(getStage());
+        if (currentFile != null) {
+            studentList.setAll(csvRepo.loadStudents(currentFile));
+        }
+    }
+
+    @FXML
+    void saveStudents(ActionEvent event) throws Exception {
+        if (currentFile == null) {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Save Student File");
+            chooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("CSV Files (*.csv)", "*.csv")
+            );
+            currentFile = chooser.showSaveDialog(getStage());
+        }
+        if (currentFile != null) {
+            csvRepo.saveStudents(currentFile, studentList);
+        }
+    }
+
+    @FXML
+    void loadStudentXML(ActionEvent event) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Open Students XML File");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("XML Files (*.xml)", "*.xml")
+        );
+
+        File xmlFile = chooser.showOpenDialog(getStage());
+        if (xmlFile != null) {
+            try {
+                IStudentRepository xmlRepo = new XmlStudentRepository();
+                studentList.setAll(xmlRepo.loadStudents(xmlFile));
+                clearFields();
+            } catch (Exception e) {
+                System.out.println("Error loading XML: " + e.getMessage());
+            }
+        }
+
+
+    }
+
+    @FXML
+    void saveStudentXML(ActionEvent event) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Save Students as XML");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("XML Files (*.xml)", "*.xml")
+        );
+        chooser.setInitialFileName("students.xml");
+
+        File xmlFile = chooser.showSaveDialog(getStage());
+        if (xmlFile != null) {
+            try {
+                // Use the XML repository directly
+                IStudentRepository xmlRepo = new XmlStudentRepository();
+                xmlRepo.saveStudents(xmlFile, studentList);
+            } catch (Exception e) {
+                System.out.println("Error saving XML: " + e.getMessage());
+            }
+        }
+
+
+    }
+    private void clearFields() {
+        txtId.clear();
+        txtName.clear();
+        txtAge.clear();
+    }
+
+    private Stage getStage() {
+        return (Stage) tableView.getScene().getWindow();
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+이 버전은 Service 없이 컨트롤러가 저장소 두 개를 `@Named("csv")`, `@Named("xml")`로 직접 받아요.
+
+⚠️ **버그 찾기 포인트**: `loadStudentXML`, `saveStudentXML` 안에서 주입받은 `xmlRepo` 필드를 안 쓰고 `IStudentRepository xmlRepo = new XmlStudentRepository();`로 **직접 new**해요. 같은 이름의 지역 변수가 필드를 가려요(shadowing). 동작은 하지만 DI를 쓰는 의미가 사라져요(나중에 AppModule에서 xml 구현을 바꿔도 이 화면은 안 바뀜). 고치려면 그 줄을 지우고 필드 `xmlRepo`를 쓰면 돼요.
+
+또 `addStudent`는 나이에 숫자가 아닌 값을 넣으면 `NumberFormatException`을 잡지 않아서 예외가 그대로 터져요. JSON 버전은 try/catch + Alert로 고쳐 놓았어요. 두 버전을 비교해 보세요.
+
+`services/StudentService`는 이름 없는 `IStudentRepository`를 주입받는데, AppModule에는 이름 없는 bind가 없어요. 이 클래스를 아무도 안 쓰니까 에러가 안 날 뿐, 누가 `StudentService`를 요청하면 Guice가 실패해요.
+
+### 💻 Example: module-info.java
+
+```java
+module ca.senecacollege.application.wk_9_readwrite_di_repo {
+    requires javafx.controls;
+    requires javafx.fxml;
+    requires com.google.guice;
+    requires jakarta.xml.bind;
+
+
+    opens ca.senecacollege.application.wk_9_readwrite_di_repo to javafx.fxml;
+    exports ca.senecacollege.application.wk_9_readwrite_di_repo;
+    exports ca.senecacollege.application.controllers;
+    opens ca.senecacollege.application.controllers to javafx.fxml;
+    exports ca.senecacollege.application.repository to com.google.guice;
+    exports ca.senecacollege.application.services to com.google.guice;
+
+    // JAXB needs reflective access to model classes
+    opens ca.senecacollege.application.models to jakarta.xml.bind;
+
+
+}
+```
+
+**🇰🇷 한글 해설**
+
+`requires jakarta.xml.bind;`와 `opens ...models to jakarta.xml.bind;`. JAXB도 리플렉션으로 필드에 접근해서 models 패키지를 열어 줘야 해요. Jackson 버전과 열어 주는 대상만 달라요.
+
+
+---
+
 ## 🧩 이번 주 토이 프로젝트: CafeOrder Week 9
 
 완료된 주문을 저장해요. `Order`와 `OrderLine`을 `Serializable`로 만들고, File > Save Orders(FileChooser `showSaveDialog`)로 `ObjectOutputStream`에 `List<Order>`를 통째로 저장, Open으로 다시 불러와 목록에 표시. 영수증은 `PrintWriter`로 사람이 읽을 수 있는 `.txt`로 내보내기. 모든 스트림은 try-with-resources. (토이 가이드는 준비 중이에요.)
+
+교수님 인클래스 예제처럼 Order 목록을 **CSV(텍스트)**와 **JSON**으로도 저장해 보면 좋아요. `IOrderRepository`에 구현을 두 개 만들고 AppModule에서 `@Named("csv")`, `@Named("json")`으로 bind하면 Week 7 DI 연습까지 한 번에 돼요.
 
 ## ✅ 시험 대비 체크리스트 (Week 9)
 

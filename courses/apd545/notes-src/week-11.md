@@ -242,6 +242,93 @@ while (!조건) wait();
 
 `notify()` vs `notifyAll()`: notify는 하나만, **누구를 깨울지 고를 수 없어요**. 엉뚱한 스레드를 깨우면 진짜 기다리던 스레드는 계속 잠들 수 있어서, 확실하지 않으면 notifyAll이 안전해요.
 
+
+@@IN week-11-threads.md
+@@S _doc | type
+Week 11 인클래스 스레드 예제 전체예요. 슬라이드 세 세그먼트(Threads, Synchronization, Communication)가 패키지 하나씩으로 나뉘어 있어요: `basics` → `multithreads` → `racingthreads` → `threadscommunication`. 모두 `main`만 있는 콘솔 프로그램이라 그대로 쳐서 돌려 보세요.
+@@S Example: Runnable vs extends Thread | type
+할 일: task.run()과 new Thread(task).start()의 차이를 직접 출력으로 확인
+@@S Example: Racing threads (synchronized BankAccount) | type
+할 일: deposit, withdraw에서 synchronized를 지웠다 붙였다 하며 잔액이 0으로 끝나는지 비교
+@@S Example: Lock and Condition (withdraw waits for money) | type
+할 일: ReentrantLock, newCondition, await를 while 안에서, signalAll을 deposit에서 쓰는 모양 익히기
+@@K Example: Runnable vs extends Thread
+- **Loose coupling**: `implements Runnable`. 할 일(Runnable)과 실행기(Thread)가 분리돼요. 다른 클래스를 상속할 수 있고, 같은 작업을 스레드 풀에도 넘길 수 있어서 **권장 방식**.
+- **Tight coupling**: `extends Thread`. 클래스 자체가 스레드라 다른 상속을 못 해요.
+- `task.run()`은 **그냥 메서드 호출**이라 main 스레드에서 실행돼요. 새 스레드는 **`start()`**를 불러야 생겨요. 시험 단골 함정!
+- `ThreadTightCoupling.main`의 출력 순서: `This is More Function` → (`This is Main Function`과 `This is Go Function` 중 무엇이 먼저일지는 **정해져 있지 않음**). start()는 스레드를 "시작 가능" 상태로만 만들고 바로 돌아와요.
+
+참고: `static void main()`(인자 없음)은 최신 Java(25)의 간단한 main 문법이에요. 옛 JDK에서는 `public static void main(String[] args)`로 고쳐야 실행돼요.
+@@K Example: Greetings (two threads with sleep)
+스레드 두 개가 1초(`DELAY = 1000`)마다 인사를 10번씩 찍어요. 출력이 `Hello`, `, Frank` 순서로 번갈아 나오는 것처럼 보이지만 **순서는 보장되지 않아요**(가끔 같은 쪽이 두 번 연속). `Thread.sleep`은 checked 예외 `InterruptedException`을 던져서 try/catch가 필요해요.
+@@K Example: Three tasks at once
+`A` 100번, `Hello` 100번, `100` 100번을 세 스레드가 동시에 찍어서 **출력이 뒤섞여요**. 스레드 스케줄러가 시간을 잘게 나눠 번갈아 실행하기 때문(time slicing). 실행할 때마다 결과가 달라요.
+@@K Example: Racing threads (synchronized BankAccount)
+입금 스레드 10개, 출금 스레드 10개가 같은 계좌에서 100씩 50번. 이론상 마지막 잔액은 0이어야 해요.
+
+- `synchronized`가 **없으면**: `newBalance = balance + amount` 계산과 `balance = newBalance` 저장 사이에 다른 스레드가 끼어들어 값이 덮어써져요(**race condition**). 잔액이 이상한 숫자로 끝나요.
+- `synchronized`를 메서드에 붙이면: 한 번에 **한 스레드만** 이 객체의 synchronized 메서드에 들어갈 수 있어요(객체의 lock). 그래서 계산과 저장이 한 덩어리로 실행돼요.
+
+⚠️ 이 버전은 잔액이 **마이너스**가 될 수 있어요(출금이 먼저 돌면). 그 문제를 다음 예제에서 Condition으로 풀어요.
+@@K Example: Lock and Condition (withdraw waits for money)
+`synchronized` 대신 명시적인 `ReentrantLock`을 써요.
+
+- `lock()` 후 반드시 **`try { ... } finally { unlock(); }`**. 예외가 나도 잠금이 풀려야 해요.
+- `Condition sufficientFunds = lock.newCondition()`: "돈이 충분해지면"이라는 **대기실**.
+- 출금: `while (balance < amount) sufficientFunds.await();`. 돈이 모자라면 lock을 **잠시 내려놓고** 기다려요. `if`가 아니라 **`while`**인 이유: 깨어났을 때 다른 스레드가 먼저 돈을 가져갔을 수 있어서 다시 확인해야 해요.
+- 입금: 잔액을 바꾼 뒤 `signalAll()`로 기다리는 출금 스레드를 모두 깨워요.
+
+결과: 잔액이 절대 마이너스가 되지 않아요. (교수님 코드의 `suffiecientFunds`는 오타지만 변수 이름이라 동작에는 문제없어요.)
+@@K Example: wait and notify
+`synchronized` + `Object`의 `wait()`/`notify()` 버전이에요. Lock/Condition과 짝지으면:
+
+| Lock 방식 | synchronized 방식 |
+| --- | --- |
+| `lock.lock()` / `unlock()` | `synchronized (lock) { }` |
+| `condition.await()` | `lock.wait()` |
+| `condition.signal()` / `signalAll()` | `lock.notify()` / `notifyAll()` |
+
+- `wait()`, `notify()`는 **그 객체로 synchronized된 블록 안에서만** 부를 수 있어요. 밖에서 부르면 `IllegalMonitorStateException`.
+- 여기서도 `while (message == null) lock.wait();`. 슬라이드 일부 코드처럼 `if` 안에서 wait하면 spurious wakeup에 약해요.
+- 주석 처리된 `// while(message==null){}`는 **busy waiting**(CPU를 계속 쓰면서 기다리기)의 나쁜 예예요. wait은 CPU를 쓰지 않고 잠들어요.
+
+@@IN week-11-javafx-hibernate.md
+@@S _doc | read
+Week 11 두 번째 예제예요. Week 10 Hibernate 앱에 **로그인/회원가입(BCrypt)**을 붙이고, 로그인 검사를 **백그라운드 스레드(Task + ExecutorService)**에서 돌려요. 스레드 단원을 JavaFX에 적용한 모양이에요: "오래 걸리는 일은 다른 스레드에서, 화면 변경은 **FX Application Thread**에서".
+@@K Example: GuiceModule (ExecutorService thread pool)
+인터페이스 5개를 구현에 Singleton으로 bind하고, `@Provides`로 `SessionFactory`와 **`ExecutorService`**(`Executors.newFixedThreadPool(4)`: 스레드 4개를 미리 만들어 재사용하는 **스레드 풀**)를 줘요. 작업마다 `new Thread`를 만드는 것보다 가볍고, 동시에 돌아가는 개수를 제한할 수 있어요.
+@@K Example: User entity (Serializable + JPA)
+- `@Table(..., uniqueConstraints = ...)`와 `@Column(unique = true)`로 username 중복 막기.
+- `implements Serializable` + `serialVersionUID = 1L`: Week 9 직렬화에서 배운 버전 번호가 여기 나와요.
+- `@Column(name = "created_at")`: 필드 이름(`createdAt`)과 컬럼 이름이 다를 때.
+- `equals`는 id로 비교: 저장 전(id가 null)인 객체끼리는 같지 않게.
+@@K Example: UserRepositoryImpl (HQL with a parameter)
+`"FROM User u WHERE LOWER(u.username) = LOWER(:username)"` + `setParameter("username", username)`. `:username`은 **이름 있는 파라미터**예요. JDBC PreparedStatement의 `?`와 같은 역할로 **SQL injection**을 막아요. 문자열을 `+`로 이어 붙이지 마세요.
+
+`uniqueResultOptional()`: 결과가 0개면 빈 Optional, 1개면 그 값.
+
+`save`는 `saveOrUpdate`: id가 없으면 INSERT, 있으면 UPDATE.
+@@K Example: UserServiceImpl (validation + BCrypt)
+Week 8 AuthService의 업그레이드판이에요. 검증 규칙(빈칸, 6자 이상, 중복)을 어기면 `IllegalArgumentException`을 던지고, 저장은 `BCrypt.hashpw`, 로그인은 `BCrypt.checkpw`. 반환형이 `boolean`이나 null 대신 `User`/**`Optional<User>`**로 바뀌었어요.
+@@K Example: NavigationServiceImpl (Platform.runLater)
+Week 8 SceneManager처럼 화면 전환을 모은 서비스인데 두 가지가 추가됐어요.
+
+- 모든 전환을 **`Platform.runLater(() -> {...})`** 안에서 해요. 백그라운드 스레드(로그인 Task)에서 navigateTo를 불러도 화면 변경은 **FX Application Thread**에서 실행되게 하는 장치예요. JavaFX 화면은 FX 스레드에서만 바꿀 수 있어요(아니면 `IllegalStateException: Not on FX application thread`).
+- `controller instanceof StageAware`면 Stage를 넣어 줘요(인터페이스로 "Stage가 필요한 컨트롤러"를 표시).
+- 이미 Scene이 있으면 새 Scene을 만들지 않고 `setRoot(root)`로 내용만 바꿔요.
+@@K Example: LoginController (Task on a background thread)
+이 예제에서 가장 중요한 부분이에요.
+
+1. 입력 확인 후 `setControlsDisabled(true)`: 처리 중에는 버튼을 막아 두 번 클릭 방지.
+2. `Task<Optional<User>>`의 `call()`에서 `userService.authenticate(...)`: BCrypt 비교와 DB 조회는 느려서 **백그라운드에서**.
+3. `setOnSucceeded(e -> ...)`: 성공 결과는 `authTask.getValue()`. 이 핸들러는 **FX 스레드에서** 불려서 화면을 바꿔도 안전해요.
+4. `setOnFailed(e -> ...)`: 예외는 `authTask.getException()`.
+5. `executorService.submit(authTask)`: 스레드 풀에 맡기기. (`new Thread(task).start()`도 가능.)
+
+`setMessage`, `setControlsDisabled`가 `Platform.runLater`를 쓰는 이유도 같아요: 어느 스레드에서 불려도 안전하게.
+@@K Example: HelloApplication (shut down the executor)
+`stop()`에서 스레드 풀을 정리하는 정석 순서예요: `shutdown()`(새 작업 안 받음) → `awaitTermination(5초)` → 그래도 안 끝나면 `shutdownNow()`(강제 중단). 풀을 안 닫으면 창을 닫아도 **프로그램이 안 끝날 수** 있어요(스레드가 살아 있어서). 마지막에 Hibernate와 로거도 닫아요.
+
 @@TEXT
 ## 🧩 이번 주 토이 프로젝트: CafeOrder Week 11
 

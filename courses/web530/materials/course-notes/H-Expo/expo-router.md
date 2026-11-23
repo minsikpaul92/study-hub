@@ -76,10 +76,10 @@ app/
 
 1. Start VS Code.
 2. Choose `File`, `Open Folder...`. It is recommended you choose an empty folder however you will create a new folder for your application in the next step.
-3. Create a project with Router included: `npx create-expo-app@latest MyRouterApp --template tabs` (where `MyRouterApp` refers to the name of the application folder you want to create).
+3. Create a project with Router included: `npx create-expo-app@latest MyRouterApp --template tabs@sdk-58` (where `MyRouterApp` refers to the name of the application folder you want to create).
 
 * `Ok to proceed? (y)` - You may be asked to install packages, press `y` or `ENTER` to install the packages and proceed.
-* `Select an Expo SDK version` - Choose `For learning with Expo Go (SDK 54)`.
+* `@sdk-58` picks Expo SDK 58, the version the Expo Go app in the App Store and Google Play runs. Expo Go can only open projects made for its own SDK version, and the steps below are written for the SDK 58 tabs template.
 * The installation may take a minute or two to complete.
 
 4. Move into the project folder: `cd MyRouterApp`.
@@ -111,6 +111,8 @@ On a simulator/emulator
 💡 If you receive an error that Expo Go needs to be updated on your device,
 it may be that the version available in the store is outdated. You can manually
 install the latest version by going to (<https://expo.dev/go>).
+
+💡 To run the app in a web browser, press `w` in the terminal. If the page appears but nothing responds when you click, open `app.json`, find the `"web"` section and change `"output": "server"` to `"output": "single"`, then stop the server (`Ctrl+C`) and start it again.
 
 ## Understanding the Default File Architecture
 
@@ -149,16 +151,36 @@ app/
   name="settings"
   options={{
     title: 'Settings',
-    tabBarIcon: ({ color }) => <TabBarIcon name="cog" color={color} />,
+    tabBarIcon: ({ color }) => (
+      <SymbolView
+        name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }}
+        tintColor={color}
+        size={28}
+      />
+    ),
   }}
 />
 ```
 
+💡 `SymbolView` (from `expo-symbols`, already imported at the top of the file) shows each platform's own icon set, so it takes one icon name per platform: an SF Symbol name for iOS, and a Material Symbols name for Android and the web. Material names use underscores, like `shopping_cart`.
+
 9. Locate the `<Tabs.Screen>` entry where `name="index"`.
-10. Update the `title` to `Products` and swap out the `tabBarIcon` for a shopping cart icon.
+10. Replace that whole entry with the following, which changes the `title` to `Products` and the icon to a shopping cart. (It also drops the template's info button in the header, which we do not need.)
 
 ```
-tabBarIcon: ({ color }) => <TabBarIcon name="shopping-cart" color={color} />;
+<Tabs.Screen
+  name="index"
+  options={{
+    title: 'Products',
+    tabBarIcon: ({ color }) => (
+      <SymbolView
+        name={{ ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' }}
+        tintColor={color}
+        size={28}
+      />
+    ),
+  }}
+/>
 ```
 
 ### Update the Settings Screen
@@ -432,11 +454,13 @@ Here is how our visual route tree will change:
 ```
 Before (Loose Root Files):             After (Nested Stack Layout):
 app/                                   app/
-├── (tabs)/                            ├── (tabs)/
-│   ├── index.tsx                      │   ├── _layout.tsx
-│   └── settings.tsx                   │   ├── index.tsx  <-- (Nested Stack Start)
-└── product/                           │   ├── [id].tsx   <-- (Pushed onto Stack)
-    └── [id].tsx (Tabs hidden)         │   └── settings.tsx
+├── (tabs)/                            └── (tabs)/
+│   ├── index.tsx                          ├── index.tsx        <-- (Redirects / to /products)
+│   └── settings.tsx                       ├── products/
+└── product/                               │   ├── _layout.tsx  <-- (Stack)
+    └── [id].tsx (Tabs hidden)             │   ├── index.tsx    <-- (Nested Stack Start)
+                                           │   └── [id].tsx     <-- (Pushed onto Stack)
+                                           └── settings.tsx
 ```
 
 ## Resolving the Issues: Building a Tab-Nested Stack
@@ -455,11 +479,11 @@ Your updated `app/(tabs)/` directory should now look exactly like this:
 ```
 app/
 └── (tabs)/
-├── products/          <-- The nested Stack container folder
-│   ├── index.tsx      <-- The product list grid (Main tab screen)
-│   └── [id].tsx       <-- Dynamic product details (Pushes onto stack)
-├── _layout.tsx        <-- The global tab bar controller
-└── settings.tsx       <-- Standalone settings tab screen
+    ├── products/          <-- The nested Stack container folder
+    │   ├── index.tsx      <-- The product list grid (Main tab screen)
+    │   └── [id].tsx       <-- Dynamic product details (Pushes onto stack)
+    ├── _layout.tsx        <-- The global tab bar controller
+    └── settings.tsx       <-- Standalone settings tab screen
 ```
 
 ### Step 2: Create the Products Stack Layout
@@ -492,7 +516,7 @@ export default function ProductsLayout() {
 
 ### Step 3: Update the Root Tabs Layout
 
-Because we moved the root profile components into a subfolder, we must update our main tab controller file `app/(tabs)/_layout.tsx` so it targets the new folder directory name instead of the raw index file.
+Because we moved the product list into a subfolder, we must update our main tab controller file `app/(tabs)/_layout.tsx` so it targets the new folder directory name instead of the raw index file.
 
 1. Open `app/(tabs)/_layout.tsx`.
 2. Locate the first `<Tabs.Screen>` entry where `name="index"`.
@@ -508,11 +532,7 @@ Your updated tab configuration block should look like this:
     headerShown: false, // Hides the outer tab header to prevent double-headers!
     tabBarIcon: ({ color }) => (
       <SymbolView
-        name={{
-          ios: 'cart.fill',
-          android: 'shopping_cart',
-          web: 'shopping-cart',
-        }}
+        name={{ ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' }}
         tintColor={color}
         size={28}
       />
@@ -527,13 +547,59 @@ Finally, we need to update the navigation link inside our product list grid file
 
 1. Open `app/(tabs)/products/index.tsx`.
 2. Locate the `<Link>` component wrapping your `TouchableOpacity` card.
-3. Change the explicit root path link from `href={"/product/" + item.id}` to a dynamic, localized route template:
+3. Change the link from `/product/${item.id}` (the old root-level folder) to `/products/${item.id}`:
 
 ```
 <Link href={`/products/${item.id}`} asChild>
 ```
 
+### Step 5: Redirect the Root Path
+
+The product list used to be `app/(tabs)/index.tsx`, the root path `/`. Now that it lives at `app/(tabs)/products/index.tsx`, its path is `/products`, and no file matches `/` any more. The app opens at `/`, so without one more file it starts on an **Unmatched Route** screen.
+
+1. Inside `app/(tabs)/`, create a new file named `index.tsx` (the old file name, now a small redirect).
+2. Paste the following code into it:
+
+```
+import { Redirect } from 'expo-router';
+
+export default function Index() {
+  // Nothing else lives at "/" now, so send the user to the product list.
+  return <Redirect href="/products" />;
+}
+```
+
+3. Every file in `(tabs)` gets a tab, but this one should not. Open `app/(tabs)/_layout.tsx` and add this line just inside `<Tabs>`, above the `products` screen:
+
+```
+<Tabs.Screen name="index" options={{ href: null }} />
+```
+
+`<Redirect>` replaces the current screen with the one in `href` as soon as it renders, so the app opens straight on the Products tab. `href: null` keeps the screen but hides its tab button.
+
+💡 Why inside `(tabs)` and not `app/index.tsx`? The template's root `_layout.tsx` anchors its stack on `(tabs)` (`unstable_settings`), so a redirect at the root puts a second copy of the tabs on top of the first, and the Products header shows a back arrow on the very first screen.
+
+Your finished `app/` directory now looks like this:
+
+```
+app/
+├── _layout.tsx          <-- Global Root Layout file
+├── (tabs)/
+│   ├── _layout.tsx      <-- The global tab bar controller
+│   ├── index.tsx        <-- Redirects "/" to "/products" (no tab button)
+│   ├── products/
+│   │   ├── _layout.tsx  <-- The Products tab's Stack
+│   │   ├── index.tsx    <-- The product list. Maps to route: /products
+│   │   └── [id].tsx     <-- Product details. Maps to route: /products/42
+│   └── settings.tsx     <-- Settings tab. Maps to route: /settings
+├── +html.tsx
+├── +not-found.tsx
+└── modal.tsx
+```
+
 Save all open files and press `r` in your terminal to clear the caching bundle.
+
+💡 Moving files while `npx expo start` is running can leave a red squiggle under a correct `href`, because Expo writes the list of routes into a type file that can fall behind. Stop the server (`Ctrl+C`) and start it again.
 
 ## Summary: What You Learned
 

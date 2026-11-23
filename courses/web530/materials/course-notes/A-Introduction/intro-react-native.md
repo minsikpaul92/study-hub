@@ -15,4 +15,4 @@ You may be wondering if you can work around mobile apps all-together. In reality
 
 It is important to mention that although iOS and Android have several areas of overlap, it may not be feasible to write a single codebase shared entirely on both OS. You will want to take advantage of iOS-specific controls and Android specific controls to give your users the experience they expect. Concentrate on providing users the best experience possible rather than building a completely portable application.
 
-💡 Want to try the examples yourself? Open [Snack](https://snack.expo.dev/) and start coding React Native applications in your browser.
+💡 Want to try the examples yourself? Open [Snack](https://snack.expo.dev) and start coding React Native applications in your browser.

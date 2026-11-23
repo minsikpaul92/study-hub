@@ -98,11 +98,11 @@ Snack은 연습장으로는 최고지만 실제 앱에는 한계가 있어요. �
 @@K Creating a New Expo Project
 **명령어 3개만 기억** (실습 필수)
 ```bash
-npx create-expo-app myapp --template blank   # 1. 새 프로젝트 (SDK 54 선택)
+npx create-expo-app@latest myapp --template blank@sdk-58   # 1. 새 프로젝트 (Expo Go와 같은 SDK 58)
 cd myapp                                       # 2. 폴더로 이동
 npx expo start --tunnel                        # 3. 개발 서버 실행 (QR 코드 나옴)
 ```
-- `--template blank`: 빈 템플릿(App.js 하나). Expo Router 버전은 아래에서 `--template tabs`.
+- `--template blank@sdk-58`: 빈 템플릿(App.js 하나)을 **SDK 58**로. Expo Go 앱은 자기 SDK 버전 프로젝트만 열 수 있어서 버전을 꼭 맞춰요(2026년 11월 코스노트 업데이트, 예전엔 SDK 54를 고르는 질문이 나왔어요). Expo Router 버전은 아래에서 `--template tabs@sdk-58`.
 - `--tunnel`: 학교 Wi-Fi처럼 폰과 컴퓨터가 같은 네트워크로 바로 연결이 안 될 때 **인터넷 터널**로 연결.
 - **ngrok 에러**가 나면 원문에 있는 두 줄로 직접 설치.
 @@K Running Your New App
@@ -388,7 +388,7 @@ React Navigation은 `NavigationContainer`, `Stack.Screen`을 코드로 하나하
 - `app/details/[id].tsx` → `/details/42` (괄호 없는 일반 폴더는 경로에 남음)
 - `_layout.tsx`는 화면이 아니라 **틀**이라서 경로가 없어요.
 @@K Setting Up Expo Router
-Week 8 앞부분과 같은데 템플릿만 다름: **`npx create-expo-app@latest MyRouterApp --template tabs`**. `tabs` 템플릿에 Expo Router가 이미 들어 있어요.
+Week 8 앞부분과 같은데 템플릿만 다름: **`npx create-expo-app@latest MyRouterApp --template tabs@sdk-58`**. `tabs` 템플릿에 Expo Router가 이미 들어 있어요.
 @@K Running Your New App
 실행 방법은 위 Expo 노트와 같아요(Expo Go로 QR).
 @@K Understanding the Default File Architecture
@@ -463,11 +463,20 @@ Week 4의 `<Stack.Navigator>` + `<Stack.Screen>`과 똑같은 모양인데, `com
 **`(tabs)/_layout.tsx` 수정**
 - `name="index"` → **`name="products"`** (이제 파일이 아니라 **폴더 이름**을 가리켜요).
 - **`headerShown: false`**: 탭의 헤더를 숨겨요. 안 그러면 탭 헤더 + Stack 헤더 **두 개**가 보여요(double header).
-- `SymbolView`: 플랫폼마다 다른 아이콘 이름(iOS SF Symbols `cart.fill`, Android `shopping_cart`, Web `shopping-cart`)을 줄 수 있는 아이콘 컴포넌트.
+- `SymbolView`: 플랫폼마다 다른 아이콘 이름(iOS SF Symbols `cart.fill`, Android `shopping_cart`, Web `shopping_cart`)을 줄 수 있는 아이콘 컴포넌트. Material 이름은 **밑줄(_)**을 써요(최신 코스노트에서 `shopping-cart` → `shopping_cart`로 고쳐졌어요).
 @@K Step 4: Fix Relative Links
 링크 주소를 새 구조에 맞게 **`/products/${item.id}`** 로. 저장 후 터미널에서 **`r`** 을 눌러 리로드.
 
 이제 흐름: 목록에서 카드 누름 → 탭 바는 그대로, 위 헤더에 "Product Details"와 **뒤로 가기** 버튼.
+@@K Step 5: Redirect the Root Path
+(2026년 11월 코스노트에 새로 생긴 단계) 목록을 `app/(tabs)/products/index.tsx`로 옮기면 주소가 `/products`가 되고, **`/`에 맞는 파일이 없어져요**. 앱은 `/`로 열리니까 **Unmatched Route** 화면부터 떠요.
+
+해결 3단계:
+1. `app/(tabs)/index.tsx`를 새로 만들고 `return <Redirect href="/products" />;`. `Redirect`는 그려지자마자 현재 화면을 `href` 화면으로 **바꿔치기**해요(`router.replace`와 같은 효과).
+2. `(tabs)` 안 파일은 전부 탭 버튼이 생기니까, `_layout.tsx`의 `<Tabs>` 안에 `<Tabs.Screen name="index" options={{ href: null }} />`. **`href: null`** = 화면은 두고 탭 버튼만 숨기기.
+3. 왜 `app/index.tsx`(루트)가 아니라 `(tabs)` 안에? 템플릿의 루트 `_layout.tsx`가 `unstable_settings`로 `(tabs)`를 **anchor**(맨 아래 화면)로 고정해서, 루트에 redirect를 두면 탭이 두 겹으로 쌓이고 첫 화면에 뒤로 가기 화살표가 생겨요.
+
+💡 서버가 켜진 채로 파일을 옮기면 맞는 `href`에도 빨간 줄이 남을 수 있어요(경로 타입 파일이 늦게 갱신됨). `Ctrl+C` 후 다시 `npx expo start`.
 @@K Summary: What You Learned
 **이번 주 4줄 요약**
 @@K 1. File-Based Routing with Expo Router
@@ -485,7 +494,7 @@ Week 4의 `<Stack.Navigator>` + `<Stack.Screen>`과 똑같은 모양인데, `com
 1. Expo를 쓰는 이유 4가지? → 네이티브 설정 없음, 통합 API, OTA 업데이트, 한 코드로 Android/iOS/Web
 2. Bare RN과 Expo(Managed)의 가장 큰 차이? → Bare는 네이티브 프로젝트 2개 직접 관리(iOS는 Mac 필요), Expo는 JS/TS만
 3. `npx expo start`가 켜는 번들러 이름? → **Metro**. Expo Go는 "앱용 브라우저"
-4. 새 프로젝트 명령? → `npx create-expo-app myapp --template blank` (Router는 `--template tabs`)
+4. 새 프로젝트 명령? → `npx create-expo-app@latest myapp --template blank@sdk-58` (Router는 `--template tabs@sdk-58`)
 5. 학교 Wi-Fi에서 연결 안 될 때 옵션? → `--tunnel`
 6. `interface Props { name: string; excited?: boolean }`에서 `?`의 뜻? → 선택(optional) prop
 7. 빈 배열 state에 타입 주기? → `useState<Post[]>([])`
@@ -636,7 +645,7 @@ const styles = StyleSheet.create({
 ### 로컬에서 진짜 Expo Router로 해 보기
 
 ```bash
-npx create-expo-app@latest MyRouterApp --template tabs
+npx create-expo-app@latest MyRouterApp --template tabs@sdk-58
 cd MyRouterApp
 npm install jotai
 npx expo start --tunnel

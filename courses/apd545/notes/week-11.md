@@ -46,6 +46,9 @@
 | 4 | [Synchronized Method](#practice-4) | Table.printTable을 synchronized 없이, 있이 각각 돌려서 5와 100의 배수가 섞이는지 비교 |
 | 5 | [Deadlock](#practice-5) | 데드락 예제를 돌려 두 줄만 찍히고 멈추는 것 확인, 그다음 t2도 resource1을 먼저 잠그게 바꿔서 해결 |
 | 6 | [Example: Using Monitor](#practice-6) | 잔액 10000에서 15000 출금 스레드를 먼저, 10000 입금 스레드를 나중에 시작해서 출금이 입금 뒤에 완료되는지 확인 |
+| 7 | [Example: Runnable vs extends Thread](#practice-7) | task.run()과 new Thread(task).start()의 차이를 직접 출력으로 확인 |
+| 8 | [Example: Racing threads (synchronized BankAccount)](#practice-8) | deposit, withdraw에서 synchronized를 지웠다 붙였다 하며 잔액이 0으로 끝나는지 비교 |
+| 9 | [Example: Lock and Condition (withdraw waits for money)](#practice-9) | ReentrantLock, newCondition, await를 while 안에서, signalAll을 deposit에서 쓰는 모양 익히기 |
 
 나머지 👀 표시는 읽고 이해만 하면 돼요. 같은 개념을 위 예제에서 이미 타이핑해요.
 
@@ -56,6 +59,8 @@
 - 1. 📑 강의 슬라이드: Week 11 · Segment 1. Threads
 - 2. 📑 강의 슬라이드: Week 11 · Segment 2. Thread Synchronization
 - 3. 📑 강의 슬라이드: Week 11 · Segment 3. Thread Communication
+- 4. 💻 교수님 샘플 코드: Week 11 샘플 코드: WK11_Threads (Thread, Runnable, race condition, Lock, wait/notify)
+- 5. 💻 교수님 샘플 코드: Week 11 샘플 코드: WK_11_JavaFxAndHibernate (로그인 + Hibernate + 백그라운드 Task)
 - 🧩 이번 주 토이 프로젝트: CafeOrder Week 11
 - ✅ 시험 대비 체크리스트 (Week 11)
 - ✍️ 손으로 써 보기
@@ -678,6 +683,1152 @@ public synchronized void notifyExamResult() {
 조건을 바꾼 쪽(`examResult = true`)이 `notifyAll()`로 알려요. 이것도 synchronized 안에서.
 
 `notify()` vs `notifyAll()`: notify는 하나만, **누구를 깨울지 고를 수 없어요**. 엉뚱한 스레드를 깨우면 진짜 기다리던 스레드는 계속 잠들 수 있어서, 확실하지 않으면 notifyAll이 안전해요.
+
+
+---
+
+## 4. 💻 교수님 샘플 코드: Week 11 샘플 코드: WK11_Threads (Thread, Runnable, race condition, Lock, wait/notify)
+
+<div class="sum" data-kind="type">
+
+**🧭 먼저 한국어로** · ⌨️ IntelliJ에서 직접 쳐 보기
+
+Week 11 인클래스 스레드 예제 전체예요. 슬라이드 세 세그먼트(Threads, Synchronization, Communication)가 패키지 하나씩으로 나뉘어 있어요: `basics` → `multithreads` → `racingthreads` → `threadscommunication`. 모두 `main`만 있는 콘솔 프로그램이라 그대로 쳐서 돌려 보세요.
+
+**이 챕터 구성**
+
+- ⌨️ **[Example: Runnable vs extends Thread](#practice-7)**:  (⌨️ task.run()과 new Thread(task).start()의 차이를 직접 출력으로 확인)
+- ⌨️ **Example: Greetings (two threads with sleep)**: 스레드 두 개가 1초(`DELAY = 1000`)마다 인사를 10번씩 찍어요.
+- ⌨️ **Example: Three tasks at once**: `A` 100번, `Hello` 100번, `100` 100번을 세 스레드가 동시에 찍어서 출력이 뒤섞여요.
+- ⌨️ **[Example: Racing threads (synchronized BankAccount)](#practice-8)**:  (⌨️ deposit, withdraw에서 synchronized를 지웠다 붙였다 하며 잔액이 0으로 끝나는지 비교)
+- ⌨️ **[Example: Lock and Condition (withdraw waits for money)](#practice-9)**:  (⌨️ ReentrantLock, newCondition, await를 while 안에서, signalAll을 deposit에서 쓰는 모양 익히기)
+- ⌨️ **Example: wait and notify**: `synchronized` + `Object`의 `wait()`/`notify()` 버전이에요.
+
+</div>
+
+> 원문 출처: APD545 Week 11 교수님 샘플 코드 WK11_Threads (Blackboard In-class examples), 전체 파일. import 문은 생략
+
+### 💻 Example: Runnable vs extends Thread
+
+`basics/ThreadLooseCoupling.java`
+
+
+<p class="typeit" id="practice-7">⌨️ <b>이 코드는 IntelliJ에서 직접 쳐 보세요</b>: task.run()과 new Thread(task).start()의 차이를 직접 출력으로 확인</p>
+
+```java
+
+public class ThreadLooseCoupling implements Runnable {
+    private void go(){
+        System.out.println("This is Go Function");
+        more();
+    }
+
+    private void more(){
+        System.out.println("This is More Function");
+    }
+    @Override
+    public void run() {
+        go();
+    }
+}
+```
+
+`basics/TestLooseCoupling.java`
+
+
+<p class="typeit sm">⌨️ 이 부분도 직접 쳐 보세요</p>
+
+```java
+
+public class TestLooseCoupling {
+    static void main() {
+        ThreadLooseCoupling task = new ThreadLooseCoupling();
+        task.run();//this is not going to start the thread
+
+        Thread t1 = new Thread(task);
+        t1.start();//this is going to start the separate thread
+    }
+}
+```
+
+`basics/ThreadTightCoupling.java`
+
+
+<p class="typeit sm">⌨️ 이 부분도 직접 쳐 보세요</p>
+
+```java
+
+public class ThreadTightCoupling extends Thread {
+    private void go(){
+        System.out.println("This is Go Function");
+    }
+
+    private static void more(){
+        System.out.println("This is More Function");
+    }
+
+    @Override
+    public void run() {
+        go();
+    }
+    static void main() {
+        more();
+        Thread myThread = new Thread(new ThreadTightCoupling());
+        myThread.start();
+
+        System.out.println("This is Main Function");
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+- **Loose coupling**: `implements Runnable`. 할 일(Runnable)과 실행기(Thread)가 분리돼요. 다른 클래스를 상속할 수 있고, 같은 작업을 스레드 풀에도 넘길 수 있어서 **권장 방식**.
+- **Tight coupling**: `extends Thread`. 클래스 자체가 스레드라 다른 상속을 못 해요.
+- `task.run()`은 **그냥 메서드 호출**이라 main 스레드에서 실행돼요. 새 스레드는 **`start()`**를 불러야 생겨요. 시험 단골 함정!
+- `ThreadTightCoupling.main`의 출력 순서: `This is More Function` → (`This is Main Function`과 `This is Go Function` 중 무엇이 먼저일지는 **정해져 있지 않음**). start()는 스레드를 "시작 가능" 상태로만 만들고 바로 돌아와요.
+
+참고: `static void main()`(인자 없음)은 최신 Java(25)의 간단한 main 문법이에요. 옛 JDK에서는 `public static void main(String[] args)`로 고쳐야 실행돼요.
+
+### 💻 Example: Greetings (two threads with sleep)
+
+`multithreads/Greetings.java`
+
+```java
+
+
+public class Greetings implements Runnable {
+
+    private String greetings;
+    private static final int REPETITION = 10;
+    private static final int DELAY = 1000;
+    public Greetings(String greetings) {
+        this.greetings = greetings;
+    }
+
+    @Override
+    public void run() {
+      try {
+          for (int i = 0; i < REPETITION; i++) {
+              Date date = new Date();
+              System.out.printf("%s: %s\n", date, greetings);
+              Thread.sleep(DELAY);
+          }
+      }catch (InterruptedException e){e.printStackTrace();}
+    }
+}
+```
+
+`multithreads/GreetingsTest.java`
+
+```java
+
+public class GreetingsTest {
+    static void main() {
+        Greetings task1 = new Greetings("Hello");
+        Greetings task2 = new Greetings(", Frank");
+
+        Thread thread1 = new Thread(task1);
+        Thread thread2 = new Thread(task2);
+        thread1.start();
+        thread2.start();
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+스레드 두 개가 1초(`DELAY = 1000`)마다 인사를 10번씩 찍어요. 출력이 `Hello`, `, Frank` 순서로 번갈아 나오는 것처럼 보이지만 **순서는 보장되지 않아요**(가끔 같은 쪽이 두 번 연속). `Thread.sleep`은 checked 예외 `InterruptedException`을 던져서 try/catch가 필요해요.
+
+### 💻 Example: Three tasks at once
+
+`multithreads/Task1.java`
+
+```java
+
+public class Task1 implements Runnable {
+    private char charToPrint;
+    private int times;
+
+    public Task1(char c, int i) {
+        this.charToPrint = c;
+        this.times = i;
+    }
+
+    @Override
+    public void run() {
+        for (int i = 0; i < times; i++)
+            System.out.print(" " + charToPrint + " ");
+        System.out.println();
+    }
+}
+```
+
+`multithreads/Task2.java`
+
+```java
+
+public class Task2 implements Runnable{
+    private int numbers;
+
+    public Task2(int i) {
+        this.numbers = i;
+    }
+
+    @Override
+    public void run(){
+        for(int i=0; i<numbers;i++)
+            System.out.print(" " + numbers + " ");
+        System.out.println();
+    }
+}
+```
+
+`multithreads/Task3.java`
+
+```java
+
+public class Task3 implements Runnable{
+    private String stringToPrint;
+    private int times;
+
+    public Task3(String s, int i) {
+        this.stringToPrint = s;
+        this.times = i;
+    }
+
+
+    @Override
+    public void run(){
+        for(int i=0; i<times;i++)
+            System.out.print(" " + stringToPrint + " ");
+        System.out.println();
+    }
+}
+
+```
+
+`multithreads/TestTasks.java`
+
+```java
+
+public class TestTasks {
+    static void main() {
+        Runnable r1 = new Task1('A',100);
+        Runnable r2 = new Task3("Hello",100);
+        Runnable r3 = new Task2(100);
+
+        new Thread(r1).start();
+        Thread thread2 = new Thread(r2);
+        Thread thread3 = new Thread(r3);
+        thread2.start();
+        thread3.start();
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+`A` 100번, `Hello` 100번, `100` 100번을 세 스레드가 동시에 찍어서 **출력이 뒤섞여요**. 스레드 스케줄러가 시간을 잘게 나눠 번갈아 실행하기 때문(time slicing). 실행할 때마다 결과가 달라요.
+
+### 💻 Example: Racing threads (synchronized BankAccount)
+
+`racingthreads/BankAccount.java`
+
+
+<p class="typeit" id="practice-8">⌨️ <b>이 코드는 IntelliJ에서 직접 쳐 보세요</b>: deposit, withdraw에서 synchronized를 지웠다 붙였다 하며 잔액이 0으로 끝나는지 비교</p>
+
+```java
+
+/**
+ * A bank account has a balance that can be changed by deposits and withdrawals.
+ */
+public class BankAccount {
+    private double balance;
+
+    /**
+     * Constructs a bank account with a zero balance.
+     */
+    public BankAccount() {
+        balance = 0;
+    }
+
+    /**
+     * Deposits money into the bank account.
+     *
+     * @param amount the amount to deposit
+     */
+    public synchronized void deposit(double amount) {
+        System.out.print("Depositing " + amount);
+        double newBalance = balance + amount;
+        System.out.println(", new balance is " + newBalance);
+        balance = newBalance;
+    }
+
+    /**
+     * Withdraws money from the bank account.
+     *
+     * @param amount the amount to withdraw
+     */
+    public synchronized void withdraw(double amount) {
+        System.out.print("Withdrawing " + amount);
+        double newBalance = balance - amount;
+        System.out.println(", new balance is " + newBalance);
+        balance = newBalance;
+    }
+
+    /**
+     * Gets the current balance of the bank account.
+     *
+     * @return the current balance
+     */
+    public double getBalance() {
+        return balance;
+    }
+}
+```
+
+`racingthreads/DepositMethod.java`
+
+```java
+
+public class DepositMethod implements Runnable {
+    private static final int DELAY = 100;
+    private BankAccount account;
+    private double amount;
+    private int count;
+
+    public DepositMethod(BankAccount account, double amount, int count) {
+        this.account = account;
+        this.amount = amount;
+        this.count = count;
+    }
+
+    @Override
+    public void run() {
+        try{
+            for(int i = 0; i < count; i++){
+                account.deposit(amount);
+                Thread.sleep(DELAY);
+            }
+        }catch(InterruptedException e){}
+    }
+
+}
+```
+
+`racingthreads/TestRace.java`
+
+
+<p class="typeit sm">⌨️ 이 부분도 직접 쳐 보세요</p>
+
+```java
+
+public class TestRace {
+    static void main() {
+
+        BankAccount account = new BankAccount();
+        final double AMOUNT=100;
+        final int REPEAT=50;
+        final int THREADS=10;
+        for(int i=0;i<THREADS;i++) {
+            DepositMethod t1 = new DepositMethod(account, AMOUNT, REPEAT);
+            WithdrawMethod t2 = new WithdrawMethod(account, AMOUNT, REPEAT);
+
+            new Thread(t1).start();
+            new Thread(t2).start();
+        }
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+입금 스레드 10개, 출금 스레드 10개가 같은 계좌에서 100씩 50번. 이론상 마지막 잔액은 0이어야 해요.
+
+- `synchronized`가 **없으면**: `newBalance = balance + amount` 계산과 `balance = newBalance` 저장 사이에 다른 스레드가 끼어들어 값이 덮어써져요(**race condition**). 잔액이 이상한 숫자로 끝나요.
+- `synchronized`를 메서드에 붙이면: 한 번에 **한 스레드만** 이 객체의 synchronized 메서드에 들어갈 수 있어요(객체의 lock). 그래서 계산과 저장이 한 덩어리로 실행돼요.
+
+⚠️ 이 버전은 잔액이 **마이너스**가 될 수 있어요(출금이 먼저 돌면). 그 문제를 다음 예제에서 Condition으로 풀어요.
+
+### 💻 Example: Lock and Condition (withdraw waits for money)
+
+`threadscommunication/BankAccount.java`
+
+
+<p class="typeit" id="practice-9">⌨️ <b>이 코드는 IntelliJ에서 직접 쳐 보세요</b>: ReentrantLock, newCondition, await를 while 안에서, signalAll을 deposit에서 쓰는 모양 익히기</p>
+
+```java
+
+
+/**
+ * A bank account has a balance that can be changed by deposits and withdrawals.
+ */
+public class BankAccount {
+    private double balance;
+
+    private final Lock balanceChangeLock;
+    private final Condition suffiecientFunds;
+    /**
+     * Constructs a bank account with a zero balance.
+     */
+    public BankAccount() {
+        balance = 0;
+        balanceChangeLock = new ReentrantLock();
+        suffiecientFunds = balanceChangeLock.newCondition();
+    }
+
+    /**
+     * Deposits money into the bank account.
+     *
+     * @param amount the amount to deposit
+     */
+    public void deposit(double amount) {
+        balanceChangeLock.lock();
+        try {
+            System.out.print("Depositing " + amount);
+            double newBalance = balance + amount;
+            System.out.println(", new balance is " + newBalance);
+            balance = newBalance;
+            suffiecientFunds.signalAll();
+        }finally {
+            balanceChangeLock.unlock();
+        }
+    }
+
+    /**
+     * Withdraws money from the bank account.
+     *
+     * @param amount the amount to withdraw
+     */
+    public void withdraw(double amount) throws InterruptedException {
+        balanceChangeLock.lock();
+        try {
+            while (balance < amount) {
+                suffiecientFunds.await();
+            }
+
+            System.out.print("Withdrawing " + amount);
+            double newBalance = balance - amount;
+            System.out.println(", new balance is " + newBalance);
+            balance = newBalance;
+        }finally {
+            balanceChangeLock.unlock();
+        }
+    }
+
+    /**
+     * Gets the current balance of the bank account.
+     *
+     * @return the current balance
+     */
+    public double getBalance() {
+        return balance;
+    }
+}
+```
+
+`threadscommunication/WithdrawMethod.java`
+
+```java
+
+public class WithdrawMethod implements Runnable{
+    private static final int DELAY = 1;
+    private BankAccount account;
+    private double amount;
+    private int count;
+
+    public WithdrawMethod(BankAccount account, double amount, int count){
+        this.account=account;
+        this.amount = amount;
+        this.count = count;
+    }
+
+    public void run(){
+        try{
+            for(int i=1; i<=count; i++){
+                account.withdraw(amount);
+                Thread.sleep(DELAY);
+            }
+        }catch (InterruptedException ex){}
+    }
+}
+
+```
+
+`threadscommunication/TestCommunication.java`
+
+
+<p class="typeit sm">⌨️ 이 부분도 직접 쳐 보세요</p>
+
+```java
+
+public class TestCommunication {
+    static void main() {
+        BankAccount account = new BankAccount();
+        final double AMOUNT=100;
+        final int REPEAT=50;
+        final int THREADS=10;
+        for(int i=0;i<THREADS;i++) {
+            DepositMethod t1 = new DepositMethod(account, AMOUNT, REPEAT);
+            WithdrawMethod t2 = new WithdrawMethod(account, AMOUNT, REPEAT);
+
+            new Thread(t1).start();
+            new Thread(t2).start();
+        }
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+`synchronized` 대신 명시적인 `ReentrantLock`을 써요.
+
+- `lock()` 후 반드시 **`try { ... } finally { unlock(); }`**. 예외가 나도 잠금이 풀려야 해요.
+- `Condition sufficientFunds = lock.newCondition()`: "돈이 충분해지면"이라는 **대기실**.
+- 출금: `while (balance < amount) sufficientFunds.await();`. 돈이 모자라면 lock을 **잠시 내려놓고** 기다려요. `if`가 아니라 **`while`**인 이유: 깨어났을 때 다른 스레드가 먼저 돈을 가져갔을 수 있어서 다시 확인해야 해요.
+- 입금: 잔액을 바꾼 뒤 `signalAll()`로 기다리는 출금 스레드를 모두 깨워요.
+
+결과: 잔액이 절대 마이너스가 되지 않아요. (교수님 코드의 `suffiecientFunds`는 오타지만 변수 이름이라 동작에는 문제없어요.)
+
+### 💻 Example: wait and notify
+
+`threadscommunication/CommunicationThreads.java`
+
+```java
+
+public class CommunicationThreads {
+    private static String message;
+
+    static void main() {
+
+        Object lock = new Object();
+
+        Thread t1 = new Thread(()->{
+          // while(message==null){}
+            synchronized (lock) {
+                while(message==null){
+                    try{
+                        lock.wait();
+                    }catch (InterruptedException e){}
+                }
+                System.out.println(message);
+            }
+
+        });
+        Thread t2 = new Thread(()->{
+            synchronized (lock) {
+                message = "I have contents";
+                lock.notify();
+            }
+        });
+
+        t1.start();
+        t2.start();
+
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+`synchronized` + `Object`의 `wait()`/`notify()` 버전이에요. Lock/Condition과 짝지으면:
+
+| Lock 방식 | synchronized 방식 |
+| --- | --- |
+| `lock.lock()` / `unlock()` | `synchronized (lock) { }` |
+| `condition.await()` | `lock.wait()` |
+| `condition.signal()` / `signalAll()` | `lock.notify()` / `notifyAll()` |
+
+- `wait()`, `notify()`는 **그 객체로 synchronized된 블록 안에서만** 부를 수 있어요. 밖에서 부르면 `IllegalMonitorStateException`.
+- 여기서도 `while (message == null) lock.wait();`. 슬라이드 일부 코드처럼 `if` 안에서 wait하면 spurious wakeup에 약해요.
+- 주석 처리된 `// while(message==null){}`는 **busy waiting**(CPU를 계속 쓰면서 기다리기)의 나쁜 예예요. wait은 CPU를 쓰지 않고 잠들어요.
+
+
+---
+
+## 5. 💻 교수님 샘플 코드: Week 11 샘플 코드: WK_11_JavaFxAndHibernate (로그인 + Hibernate + 백그라운드 Task)
+
+<div class="sum" data-kind="read">
+
+**🧭 먼저 한국어로** · 👀 읽고 이해하기 (타이핑 안 해도 돼요)
+
+Week 11 두 번째 예제예요. Week 10 Hibernate 앱에 **로그인/회원가입(BCrypt)**을 붙이고, 로그인 검사를 **백그라운드 스레드(Task + ExecutorService)**에서 돌려요. 스레드 단원을 JavaFX에 적용한 모양이에요: "오래 걸리는 일은 다른 스레드에서, 화면 변경은 **FX Application Thread**에서".
+
+**이 챕터 구성**
+
+- ⌨️ **Example: GuiceModule (ExecutorService thread pool)**: 인터페이스 5개를 구현에 Singleton으로 bind하고, `@Provides`로 `SessionFactory`와 `ExecutorService`(`Executors.newFixedThreadPool(4)`: 스레드 4개를 미리 만들어 재사용하...
+- ⌨️ **Example: User entity (Serializable + JPA)**: `@Table(..., uniqueConstraints = ...)`와 `@Column(unique = true)`로 username 중복 막기.
+- ⌨️ **Example: UserRepositoryImpl (HQL with a parameter)**: `"FROM User u WHERE LOWER(u.username) = LOWER(:username)"` + `setParameter("username", username)`.
+- ⌨️ **Example: UserServiceImpl (validation + BCrypt)**: Week 8 AuthService의 업그레이드판이에요.
+- ⌨️ **Example: NavigationServiceImpl (Platform.runLater)**: Week 8 SceneManager처럼 화면 전환을 모은 서비스인데 두 가지가 추가됐어요.
+- ⌨️ **Example: LoginController (Task on a background thread)**: 입력 확인 후 `setControlsDisabled(true)`: 처리 중에는 버튼을 막아 두 번 클릭 방지.
+- ⌨️ **Example: HelloApplication (shut down the executor)**: `stop()`에서 스레드 풀을 정리하는 정석 순서예요: `shutdown()`(새 작업 안 받음) → `awaitTermination(5초)` → 그래도 안 끝나면 `shutdownNow()`(강제 중단).
+
+</div>
+
+> 원문 출처: APD545 Week 11 교수님 샘플 코드 WK_11_JavaFxAndHibernate (Blackboard In-class examples), 주요 파일 발췌. import 문은 생략
+
+### 💻 Example: GuiceModule (ExecutorService thread pool)
+
+```java
+public class GuiceModule extends AbstractModule {
+
+    @Override
+    protected void configure() {
+        bind(IUserRepository.class).to(UserRepositoryImpl.class).in(Singleton.class);
+        bind(IStudentRepository.class).to(StudentRepositoryImpl.class).in(Singleton.class);
+        bind(IStudentService.class).to(StudentServiceImpl.class).in(Singleton.class);
+        bind(IUserService.class).to(UserServiceImpl.class).in(Singleton.class);
+        bind(INavigationService.class).to(NavigationServiceImpl.class).in(Singleton.class);
+    }
+
+    @Provides
+    @Singleton
+    public SessionFactory providesSessionFactory() {
+        return HibernateUtil.buildSessionFactory();
+    }
+
+    // TODO: Add @Provides @Singleton method returning ExecutorService using Executors.newFixedThreadPool(4)
+    @Provides
+    @Singleton
+    public ExecutorService providesExecutorService() {
+        return Executors.newFixedThreadPool(4);
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+인터페이스 5개를 구현에 Singleton으로 bind하고, `@Provides`로 `SessionFactory`와 **`ExecutorService`**(`Executors.newFixedThreadPool(4)`: 스레드 4개를 미리 만들어 재사용하는 **스레드 풀**)를 줘요. 작업마다 `new Thread`를 만드는 것보다 가볍고, 동시에 돌아가는 개수를 제한할 수 있어요.
+
+### 💻 Example: User entity (Serializable + JPA)
+
+```java
+@Entity
+@Table(name = "users", uniqueConstraints = {@UniqueConstraint(columnNames = {"username"})})
+public class User implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true, nullable = false, length = 100)
+    private String username;
+
+    @Column(length = 100, nullable = false)
+    private String password;
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+    public User() {}
+
+    public User(String username, String password, LocalDateTime createdAt) {
+        this.username = username;
+        this.password = password;
+        this.createdAt = createdAt;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public LocalDateTime getCreated_at() {
+        return createdAt;
+    }
+
+    public void setCreated_at(LocalDateTime created_at) {
+        this.createdAt = created_at;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        User user = (User) o;
+        return id != null && Objects.equals(id, user.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "User{id=" + id + ", username='" + username + "', createdAt=" + createdAt + "}";
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+- `@Table(..., uniqueConstraints = ...)`와 `@Column(unique = true)`로 username 중복 막기.
+- `implements Serializable` + `serialVersionUID = 1L`: Week 9 직렬화에서 배운 버전 번호가 여기 나와요.
+- `@Column(name = "created_at")`: 필드 이름(`createdAt`)과 컬럼 이름이 다를 때.
+- `equals`는 id로 비교: 저장 전(id가 null)인 객체끼리는 같지 않게.
+
+### 💻 Example: UserRepositoryImpl (HQL with a parameter)
+
+```java
+@Singleton
+public class UserRepositoryImpl implements IUserRepository {
+
+    private static final Logger logger = AppLogger.getLogger(UserRepositoryImpl.class);
+    private final SessionFactory sessionFactory;
+
+    @Inject
+    public UserRepositoryImpl(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
+    }
+
+    @Override
+    public User save(User user) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            session.saveOrUpdate(user);
+            tx.commit();
+            return user;
+        } catch (Exception ex) {
+            if (tx != null) tx.rollback();
+            logger.log(Level.SEVERE, "Error saving user: " + user.getUsername(), ex);
+            throw ex;
+        }
+    }
+
+    @Override
+    public Optional<User> findById(Long id) {
+        try (Session session = sessionFactory.openSession()) {
+            return Optional.ofNullable(session.get(User.class, id));
+        }
+    }
+
+    @Override
+    public Optional<User> findByUsername(String username) {
+        try (Session session = sessionFactory.openSession()) {
+            var q = session.createQuery("FROM User u WHERE LOWER(u.username) = LOWER(:username)", User.class);
+            q.setParameter("username", username);
+            return q.uniqueResultOptional();
+        }
+    }
+
+    @Override
+    public boolean existsByUsername(String username) {
+        return findByUsername(username).isPresent();
+    }
+
+    @Override
+    public void delete(User user) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            session.delete(user);
+            tx.commit();
+        } catch (Exception ex) {
+            if (tx != null) tx.rollback();
+            throw ex;
+        }
+    }
+
+    @Override
+    public List<User> findAll() {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery("FROM User", User.class).list();
+        }
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+`"FROM User u WHERE LOWER(u.username) = LOWER(:username)"` + `setParameter("username", username)`. `:username`은 **이름 있는 파라미터**예요. JDBC PreparedStatement의 `?`와 같은 역할로 **SQL injection**을 막아요. 문자열을 `+`로 이어 붙이지 마세요.
+
+`uniqueResultOptional()`: 결과가 0개면 빈 Optional, 1개면 그 값.
+
+`save`는 `saveOrUpdate`: id가 없으면 INSERT, 있으면 UPDATE.
+
+### 💻 Example: UserServiceImpl (validation + BCrypt)
+
+```java
+@Singleton
+public class UserServiceImpl implements IUserService {
+
+    private static final Logger logger = AppLogger.getLogger(UserServiceImpl.class);
+    private final IUserRepository userRepository;
+
+    @Inject
+    public UserServiceImpl(IUserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    @Override
+    public User register(String username, String rawPassword) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username cannot be null or blank");
+        }
+        if (rawPassword == null || rawPassword.isBlank()) {
+            throw new IllegalArgumentException("Password cannot be null or blank");
+        }
+        if (rawPassword.length() < 6) {
+            throw new IllegalArgumentException("Password must be at least 6 characters");
+        }
+
+        String cleanUsername = username.trim();
+        if (userRepository.existsByUsername(cleanUsername)) {
+            throw new IllegalArgumentException("Username '" + cleanUsername + "' already exists");
+        }
+
+        String hashed = BCrypt.hashpw(rawPassword, BCrypt.gensalt());
+
+        User user = new User();
+        user.setUsername(cleanUsername);
+        user.setPassword(hashed);
+        user.setCreated_at(LocalDateTime.now());
+
+        User saved = userRepository.save(user);
+        logger.info("Registered new user: '" + cleanUsername + "'");
+        return saved;
+    }
+
+    @Override
+    public Optional<User> authenticate(String username, String rawPassword) {
+        if (username == null || username.isBlank() || rawPassword == null || rawPassword.isBlank()) {
+            return Optional.empty();
+        }
+
+        String cleanUsername = username.trim();
+        Optional<User> userOpt = userRepository.findByUsername(cleanUsername);
+        if (userOpt.isEmpty()) {
+            return Optional.empty();
+        }
+
+        User u = userOpt.get();
+        if (BCrypt.checkpw(rawPassword, u.getPassword())) {
+            logger.info("Authenticated user: '" + cleanUsername + "'");
+            return Optional.of(u);
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+Week 8 AuthService의 업그레이드판이에요. 검증 규칙(빈칸, 6자 이상, 중복)을 어기면 `IllegalArgumentException`을 던지고, 저장은 `BCrypt.hashpw`, 로그인은 `BCrypt.checkpw`. 반환형이 `boolean`이나 null 대신 `User`/**`Optional<User>`**로 바뀌었어요.
+
+### 💻 Example: NavigationServiceImpl (Platform.runLater)
+
+```java
+public class NavigationServiceImpl implements INavigationService {
+
+    private static final Logger logger = AppLogger.getLogger(NavigationServiceImpl.class);
+    private static final double SCREEN_USAGE_PERCENTAGE = 0.90;
+
+    private final Injector injector;
+    private Stage primaryStage;
+
+    @Inject
+    public NavigationServiceImpl(Injector injector) {
+        this.injector = injector;
+    }
+
+    @Override
+    public void setStage(Stage stage) {
+        this.primaryStage = stage;
+    }
+
+    @Override
+    public void navigateTo(String fxmlPath) {
+        navigateTo(fxmlPath, controller -> {});
+    }
+
+    @Override
+    public void navigateTo(String fxmlPath, Consumer<Object> controllerInitializer) {
+        if (primaryStage == null) {
+            throw new IllegalStateException("Primary Stage is null. Call setStage() first.");
+        }
+
+        Platform.runLater(() -> {
+            try {
+                logger.info("Navigating to FXML view: " + fxmlPath);
+                URL url = getClass().getResource(fxmlPath);
+                if (url == null) {
+                    throw new IllegalArgumentException("FXML resource not found: " + fxmlPath);
+                }
+
+                FXMLLoader loader = new FXMLLoader(url);
+                loader.setControllerFactory(injector::getInstance);
+
+                Parent root = loader.load();
+                Object controller = loader.getController();
+
+                if (controllerInitializer != null) {
+                    try {
+                        controllerInitializer.accept(controller);
+                    } catch (Exception e) {
+                        logger.log(Level.WARNING, "Controller initializer failed", e);
+                    }
+                }
+
+                if (controller instanceof StageAware) {
+                    ((StageAware) controller).setStage(primaryStage);
+                }
+
+                if (primaryStage.getScene() == null) {
+                    primaryStage.setScene(new Scene(root));
+                } else {
+                    primaryStage.getScene().setRoot(root);
+                }
+
+                applyNinetyPercentScreenBounds(primaryStage);
+            } catch (Exception e) {
+                logger.log(Level.SEVERE, "Failed to navigate to view: " + fxmlPath, e);
+            }
+        });
+    }
+
+    private void applyNinetyPercentScreenBounds(Stage stage) {
+        Rectangle2D visualBounds = Screen.getPrimary().getVisualBounds();
+        double targetWidth = visualBounds.getWidth() * SCREEN_USAGE_PERCENTAGE;
+        double targetHeight = visualBounds.getHeight() * SCREEN_USAGE_PERCENTAGE;
+
+        stage.setWidth(targetWidth);
+        stage.setHeight(targetHeight);
+        stage.setX(visualBounds.getMinX() + (visualBounds.getWidth() - targetWidth) / 2.0);
+        stage.setY(visualBounds.getMinY() + (visualBounds.getHeight() - targetHeight) / 2.0);
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+Week 8 SceneManager처럼 화면 전환을 모은 서비스인데 두 가지가 추가됐어요.
+
+- 모든 전환을 **`Platform.runLater(() -> {...})`** 안에서 해요. 백그라운드 스레드(로그인 Task)에서 navigateTo를 불러도 화면 변경은 **FX Application Thread**에서 실행되게 하는 장치예요. JavaFX 화면은 FX 스레드에서만 바꿀 수 있어요(아니면 `IllegalStateException: Not on FX application thread`).
+- `controller instanceof StageAware`면 Stage를 넣어 줘요(인터페이스로 "Stage가 필요한 컨트롤러"를 표시).
+- 이미 Scene이 있으면 새 Scene을 만들지 않고 `setRoot(root)`로 내용만 바꿔요.
+
+### 💻 Example: LoginController (Task on a background thread)
+
+```java
+public class LoginController implements StageAware {
+
+    private static final Logger logger = Logger.getLogger(LoginController.class.getName());
+    @FXML private Button loginButton;
+    @FXML private Label messageLabel;
+    @FXML private PasswordField passwordField;
+    @FXML private Button showRegisterButton;
+    @FXML private TextField usernameField;
+
+    private final IUserService userService;
+    private final INavigationService navigationService;
+    private final ExecutorService executorService;
+    private Stage stage;
+
+    @Inject
+    public LoginController(IUserService userService,
+                           INavigationService navigationService,
+                           ExecutorService executorService) {
+        this.userService = userService;
+        this.navigationService = navigationService;
+        this.executorService = executorService;
+    }
+
+    @FXML
+    void onLogin(ActionEvent event) {
+        clearMessage();
+
+        String username = usernameField.getText();
+        String password = passwordField.getText();
+
+        if (username == null || username.isBlank()) {
+            setMessage("Please enter your username");
+            return;
+        }
+        if (password == null || password.isBlank()) {
+            setMessage("Please enter your password");
+            return;
+        }
+        // TODO:
+        // 1. Disable controls via setControlsDisabled(true)
+        // 2. Create Task<Optional<User>> calling userService.authenticate(username.trim(), password)
+        // 3. On succeeded: navigate to student-view.fxml if present, else setMessage("Invalid Username or Password")
+        // 4. On failed: display error message and re-enable controls
+        // 5. Submit task to executorService
+
+        setControlsDisabled(true);
+
+        Task<Optional<User>> authTask = new Task<>() {
+            @Override
+            protected Optional<User> call() {
+                return userService.authenticate(username.trim(), password);
+            }
+        };
+
+        authTask.setOnSucceeded(e -> {
+            Optional<User> userOpt = authTask.getValue();
+            if (userOpt.isPresent()) {
+                logger.info("Login successful for '" + username.trim() + "'.");
+                if (stage != null) {
+                    stage.setTitle("Student Management System - Logged in as " + userOpt.get().getUsername());
+                }
+                navigationService.navigateTo("/ca/senecacollege/application/wk_10_javafxandhibernate/student-view.fxml");
+            } else {
+                setMessage("Invalid Username or Password");
+            }
+            setControlsDisabled(false);
+        });
+
+        authTask.setOnFailed(e -> {
+            Throwable ex = authTask.getException();
+            logger.log(Level.SEVERE, "Login task failed", ex);
+            setMessage("Login Failed: " + (ex != null ? ex.getMessage() : "unknown error"));
+            setControlsDisabled(false);
+        });
+
+        executorService.submit(authTask);
+    }
+
+    @FXML
+    void onShowRegister(ActionEvent event) {
+        clearMessage();
+        if (stage != null) {
+            stage.setTitle("Create New User Account");
+        }
+        navigationService.navigateTo("/ca/senecacollege/application/wk_10_javafxandhibernate/register-view.fxml");
+    }
+
+    @Override
+    public void setStage(Stage stage) {
+        this.stage = stage;
+    }
+
+    private void setControlsDisabled(boolean disabled) {
+        Platform.runLater(() -> {
+            loginButton.setDisable(disabled);
+            showRegisterButton.setDisable(disabled);
+            usernameField.setDisable(disabled);
+            passwordField.setDisable(disabled);
+        });
+    }
+
+    private void setMessage(String text) {
+        Platform.runLater(() -> messageLabel.setText(text));
+    }
+
+    private void clearMessage() {
+        setMessage("");
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+이 예제에서 가장 중요한 부분이에요.
+
+1. 입력 확인 후 `setControlsDisabled(true)`: 처리 중에는 버튼을 막아 두 번 클릭 방지.
+2. `Task<Optional<User>>`의 `call()`에서 `userService.authenticate(...)`: BCrypt 비교와 DB 조회는 느려서 **백그라운드에서**.
+3. `setOnSucceeded(e -> ...)`: 성공 결과는 `authTask.getValue()`. 이 핸들러는 **FX 스레드에서** 불려서 화면을 바꿔도 안전해요.
+4. `setOnFailed(e -> ...)`: 예외는 `authTask.getException()`.
+5. `executorService.submit(authTask)`: 스레드 풀에 맡기기. (`new Thread(task).start()`도 가능.)
+
+`setMessage`, `setControlsDisabled`가 `Platform.runLater`를 쓰는 이유도 같아요: 어느 스레드에서 불려도 안전하게.
+
+### 💻 Example: HelloApplication (shut down the executor)
+
+```java
+public class HelloApplication extends Application {
+
+    private static final Logger logger = AppLogger.getLogger(HelloApplication.class);
+    private Injector injector;
+    private Stage primaryStage;
+    private ExecutorService executor;
+
+    @Override
+    public void init() {
+        AppLogger.init();
+        injector = Guice.createInjector(new GuiceModule());
+        // TODO: Retrieve ExecutorService from injector so stop() can shut it down gracefully
+        executor = injector.getInstance(ExecutorService.class);
+    }
+
+    @Override
+    public void start(Stage stage) {
+        this.primaryStage = stage;
+
+        Rectangle2D visualBounds = Screen.getPrimary().getVisualBounds();
+        stage.setWidth(visualBounds.getWidth() * 0.90);
+        stage.setHeight(visualBounds.getHeight() * 0.90);
+        stage.centerOnScreen();
+
+        INavigationService navigationService = injector.getInstance(INavigationService.class);
+        navigationService.setStage(primaryStage);
+        navigationService.navigateTo("/ca/senecacollege/application/wk_10_javafxandhibernate/login-view.fxml");
+
+        stage.setTitle("Student Management System - Application Login");
+        stage.show();
+    }
+
+    @Override
+    public void stop() {
+        logger.info("Application stopping...");
+        try {
+            if (executor != null) {
+                executor.shutdown();
+                if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                    executor.shutdownNow();
+                }
+            }
+        } catch (InterruptedException e) {
+            logger.log(Level.WARNING, "Interrupted during ExecutorService shutdown", e);
+            if (executor != null) {
+                executor.shutdownNow();
+            }
+            Thread.currentThread().interrupt();
+        } finally {
+            HibernateUtil.shutdown();
+            AppLogger.shutdown();
+            Platform.exit();
+        }
+    }
+
+    public Injector getInjector() {
+        return injector;
+    }
+}
+```
+
+**🇰🇷 한글 해설**
+
+`stop()`에서 스레드 풀을 정리하는 정석 순서예요: `shutdown()`(새 작업 안 받음) → `awaitTermination(5초)` → 그래도 안 끝나면 `shutdownNow()`(강제 중단). 풀을 안 닫으면 창을 닫아도 **프로그램이 안 끝날 수** 있어요(스레드가 살아 있어서). 마지막에 Hibernate와 로거도 닫아요.
 
 
 ---

@@ -393,6 +393,43 @@ SQLite로 연습하려면 URL만 `"jdbc:sqlite:registration.db"`로 바꾸고 �
 
 참고: 실제 서비스에서는 비밀번호를 그대로 저장하지 않고 **해시**해서 저장해요. 수업 예제는 개념 설명용이에요.
 
+
+@@IN week-08-login-bcrypt.md
+@@S _doc | type
+Week 8 인클래스 예제예요(이번에 새로 받은 코드). 회원가입할 때 비밀번호를 **BCrypt 해시**로 바꿔 저장하고, 로그인할 때 해시와 비교해요. 로그인한 사람의 **역할(admin/client)**에 따라 다른 화면으로 보내고, 그 화면 컨트롤러에 User 객체를 **람다(Consumer)로 넘겨요**. 저장소는 아직 DB가 아니라 HashMap이에요.
+@@S Example: AuthService (BCrypt hashpw and checkpw) | type
+할 일: register와 loginUser를 쳐서 hashpw(평문, gensalt())와 checkpw(평문, 해시) 순서 익히기 (pom에 org.mindrot:jbcrypt 0.4)
+@@K Example: User model (hash, never the plain password)
+필드가 `passwordHash`예요. **평문 비밀번호는 절대 저장하지 않는다**가 이 예제의 핵심 문장이에요. 모든 필드가 `final`이라 만든 뒤에는 못 바꿔요(getter만 있음).
+@@K Example: UserRepository (in-memory HashMap)
+`Map<String, User>`에 username을 키로 저장. `get`이라 찾는 속도가 빨라요(O(1)). 앱을 끄면 사라지는 **메모리 저장소**라서, 나중에 Week 10, 11처럼 Hibernate 저장소로 바꿔 끼우는 연습 대상이에요.
+@@K Example: AuthService (BCrypt hashpw and checkpw)
+**가입(`register`)**
+1. 이미 있는 username이면 `false`.
+2. `BCrypt.hashpw(plainPassword, BCrypt.gensalt())`: **salt**(매번 다른 무작위 값)를 섞어 해시. 그래서 같은 비밀번호를 두 번 가입해도 해시 문자열이 **매번 달라요**(`$2a$10$...` 모양, 60자).
+3. username이 `admin`으로 시작하면 역할 `"admin"`, 아니면 `"client"`.
+
+**로그인(`loginUser`)**
+- 해시는 되돌릴 수 없어서(단방향) "해시를 풀어서 비교"하지 않아요. `BCrypt.checkpw(입력한 평문, 저장된 해시)`가 해시 안에 들어 있는 salt로 입력값을 다시 해시해서 비교해요.
+- 함정: `hashpw(입력값, gensalt())`로 새로 해시해서 `equals`로 비교하면 salt가 달라서 **항상 실패**해요. 반드시 `checkpw`.
+
+⚠️ 주석에는 역할이 `"ADMIN"`, `"CLIENT"`(대문자)라고 적혀 있는데 실제 코드는 소문자 `"admin"`이고, 컨트롤러도 `equals("admin")`으로 비교해서 동작은 맞아요. 대소문자가 섞이면 비교가 깨지니 시험에서 이런 코드가 나오면 주의.
+@@K Example: AppModule
+`bind(UserRepository.class).asEagerSingleton()`: 인터페이스 없이 **구체 클래스를 싱글톤**으로, 그리고 **앱 시작할 때 바로**(eager) 만들어 둬요. 싱글톤이 아니면 화면마다 새 HashMap이 생겨서 가입한 사용자를 로그인 화면이 못 찾아요.
+@@K Example: SceneManager (switchScene with a Consumer)
+화면 전환을 한 곳에 모은 클래스예요. `switchScene(fxmlPath, controllerConsumer)`
+
+1. FXML 로드(Guice controller factory 사용) → `FXMLLoadResult`(root + controller).
+2. `controllerConsumer.accept(result.controller)`: **새 화면의 컨트롤러를 받아서 뭔가 해 주는 람다**. 다음 화면에 데이터를 넘기는 방법이에요.
+3. `stage.setScene(new Scene(root))`.
+
+`Consumer<Object>`는 "값 하나를 받고 아무것도 반환하지 않는 함수" 인터페이스예요(Week 10 Lambda의 함수형 인터페이스). 넘길 게 없으면 `null`.
+@@K Example: AuthController
+- `implements SceneManagerAware`: SceneManager를 생성자가 아니라 `setSceneManager`로 받아요(FXML 로드 후 헬퍼가 넣어 줌).
+- 로그인 성공 시: `sceneManager.switchScene("admin-view.fxml", ctrl -> ((AdminController) ctrl).setUser(user))`. 받은 컨트롤러가 `Object`라서 **캐스팅** 후 User를 넘겨요.
+- 메시지는 `Alert` 대신 화면의 `Text`에 표시.
+- 실패 메시지가 "아이디가 없음"인지 "비밀번호 틀림"인지 구분하지 않아요. 공격자가 어떤 아이디가 있는지 알아내지 못하게 하는 보안 습관이에요.
+
 @@TEXT
 ## ⌨️ 직접 해 보기: SQLite로 JDBC 한 파일 연습
 

@@ -1,5 +1,5 @@
 import { Pressable, Text, StyleSheet } from "react-native";
-import { Swipeable } from "react-native-gesture-handler";
+import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable"; // RNGH 3 (SDK 58): 예전 Swipeable 은 삭제됨
 import { Ionicons } from "@expo/vector-icons";
 import { Spot } from "../store/spotsAtom";
 import { colors, common } from "../styles/common";

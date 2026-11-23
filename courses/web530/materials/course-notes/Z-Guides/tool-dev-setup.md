@@ -77,7 +77,7 @@ git --version
 
 If the response is something other than `git version 2.x.x` then you must install Git:
 
-a) If you're on a Mac and already running [Homebrew](https://brew.sh/), you can install it with:
+a) If you're on a Mac and already running [Homebrew](https://brew.sh), you can install it with:
 
 ```
 brew install git
@@ -85,7 +85,7 @@ brew install git
 
 …or the equivalent command if you're already using a package manager on Windows or Linux.
 
-b) Otherwise you can download and install Git [from the official website](https://git-scm.com/).
+b) Otherwise you can download and install Git [from the official website](https://git-scm.com).
 
 Then configure your [name](https://docs.github.com/en/get-started/getting-started-with-git/setting-your-username-in-git#setting-your-git-username-for-every-repository-on-your-computer) and [email](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address#setting-your-email-address-for-every-repository-on-your-computer), which will be “stamped” into any commits you make with these terminal commands:
 

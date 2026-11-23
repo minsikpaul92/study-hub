@@ -200,7 +200,7 @@ git --version
 
 If the response is something other than `git version 2.x.x` then you must install Git:
 
-a) If you're on a Mac and already running [Homebrew](https://brew.sh/), you can install it with:
+a) If you're on a Mac and already running [Homebrew](https://brew.sh), you can install it with:
 
 ```jsx
 brew install git
@@ -208,7 +208,7 @@ brew install git
 
 …or the equivalent command if you're already using a package manager on Windows or Linux.
 
-b) Otherwise you can download and install Git [from the official website](https://git-scm.com/).
+b) Otherwise you can download and install Git [from the official website](https://git-scm.com).
 
 Then configure your [name](https://docs.github.com/en/get-started/getting-started-with-git/setting-your-username-in-git#setting-your-git-username-for-every-repository-on-your-computer) and [email](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address#setting-your-email-address-for-every-repository-on-your-computer), which will be “stamped” into any commits you make with these terminal commands:
 
@@ -254,7 +254,7 @@ npx create-expo-app으로 프로젝트를 만들고 Expo Go로 폰에서 실행�
 - 👀 **Moving Beyond Expo Snack**: Snack은 연습장으로는 최고지만 실제 앱에는 한계가 있어요.
 - 👀 **How Expo Works: The Managed Workflow**: 이 수업은 Managed Workflow를 써요.
 - 👀 **How Expo Works: The Managed Workflow › The Magic of Expo Go**: `npx expo start`를 하면 컴퓨터가 앱 전체를 빌드하는 게 아니라 Metro라는 번들러를 켜요.
-- 👀 **Creating a New Expo Project**: npx create-expo-app myapp --template blank # 1.
+- 👀 **Creating a New Expo Project**: npx create-expo-app@latest myapp --template blank@sdk-58 # 1.
 - 👀 **Running Your New App**: 폰에서 Expo Go로 QR 찍기(추천). 아니면 iOS 시뮬레이터(Mac만) 또는 Android 에뮬레이터.
 - 👀 **Modifying the App**: App.js를 고치면 돼요(Snack과 똑같이).
 
@@ -363,10 +363,10 @@ If you haven't already done so, please follow the steps outlined in [Setup Tools
 
 1. Start VS Code.
 2. Choose `File`, `Open Folder...`. It is recommended you choose an empty folder however you will create a new folder for your application in the next step.
-3. Type `npx create-expo-app myapp --template blank` (where `myapp` refers to the name of the application folder you want to create).
+3. Type `npx create-expo-app@latest myapp --template blank@sdk-58` (where `myapp` refers to the name of the application folder you want to create).
 
 * `Ok to proceed? (y)` - You may be asked to install packages, press `y` or `ENTER` to install the packages and proceed.
-* `Select an Expo SDK version` - Choose `For learning with Expo Go (SDK 54)`.
+* `@sdk-58` picks Expo SDK 58, the version the Expo Go app in the App Store and Google Play runs. Expo Go can only open projects made for its own SDK version.
 * The installation may take a minute or two to complete.
 
 4. Move into the project folder: `cd myapp`.
@@ -385,11 +385,11 @@ If you haven't already done so, please follow the steps outlined in [Setup Tools
 
 **명령어 3개만 기억** (실습 필수)
 ```bash
-npx create-expo-app myapp --template blank   # 1. 새 프로젝트 (SDK 54 선택)
+npx create-expo-app@latest myapp --template blank@sdk-58   # 1. 새 프로젝트 (Expo Go와 같은 SDK 58)
 cd myapp                                       # 2. 폴더로 이동
 npx expo start --tunnel                        # 3. 개발 서버 실행 (QR 코드 나옴)
 ```
-- `--template blank`: 빈 템플릿(App.js 하나). Expo Router 버전은 아래에서 `--template tabs`.
+- `--template blank@sdk-58`: 빈 템플릿(App.js 하나)을 **SDK 58**로. Expo Go 앱은 자기 SDK 버전 프로젝트만 열 수 있어서 버전을 꼭 맞춰요(2026년 11월 코스노트 업데이트, 예전엔 SDK 54를 고르는 질문이 나왔어요). Expo Router 버전은 아래에서 `--template tabs@sdk-58`.
 - `--tunnel`: 학교 Wi-Fi처럼 폰과 컴퓨터가 같은 네트워크로 바로 연결이 안 될 때 **인터넷 터널**로 연결.
 - **ngrok 에러**가 나면 원문에 있는 두 줄로 직접 설치.
 
@@ -1749,7 +1749,7 @@ app 폴더 구조로 화면을 만드는 Expo Router예요. VS Code의 로컬 Ex
 - 👀 **Core Concepts & File Conventions › 4. Dynamic Routes: `[id].tsx`**: 대괄호 = 값이 바뀌는 자리. `app/profile/[id].tsx` 하나로 `/profile/123`, `/profile/steve` 모두 처리.
 - 👀 **Structural Visualization: Layouts vs. Screens**: 파일 트리가 실제 화면 구조로 어떻게 바뀌는지 보는 부분.
 - 👀 **Structural Visualization: Layouts vs. Screens › Example Directory Architecture**: 읽는 연습 (시험에 "이 파일의 경로는?"이 나올 수 있어요)
-- 👀 **Setting Up Expo Router**: Week 8 앞부분과 같은데 템플릿만 다름: `npx create-expo-app@latest MyRouterApp --template tabs`.
+- 👀 **Setting Up Expo Router**: Week 8 앞부분과 같은데 템플릿만 다름: `npx create-expo-app@latest MyRouterApp --template tabs@sdk-58`.
 - 👀 **Running Your New App**: 실행 방법은 위 Expo 노트와 같아요(Expo Go로 QR).
 - 👀 **Understanding the Default File Architecture**: `(tabs)/_layout.tsx`: 아래 탭 바 설정.
 - 👀 **Begin implementing a Product Shop application**: 여기부터 Product Shop 앱을 단계별로 만들어요: 탭 설정 → 설정 화면 → Jotai로 상품 목록 → 상품 목록 화면 → `[id]` 상세 화면 → 탭 안 Stack으로 고치기.
@@ -1764,6 +1764,7 @@ app 폴더 구조로 화면을 만드는 Expo Router예요. VS Code의 로컬 Ex
 - 👀 **Resolving the Issues: Building a Tab-Nested Stack › Step 2: Create the Products Stack Layout**: `(tabs)/products/_layout.tsx` 해설
 - 👀 **Resolving the Issues: Building a Tab-Nested Stack › Step 3: Update the Root Tabs Layout**: `(tabs)/_layout.tsx` 수정
 - 👀 **Resolving the Issues: Building a Tab-Nested Stack › Step 4: Fix Relative Links**: 링크 주소를 새 구조에 맞게 `/products/${item.id}` 로.
+- 👀 **Resolving the Issues: Building a Tab-Nested Stack › Step 5: Redirect the Root Path**: (2026년 11월 코스노트에 새로 생긴 단계) 목록을 `app/(tabs)/products/index.tsx`로 옮기면 주소가 `/products`가 되고, `/`에 맞는 파일이 없어져요.
 - 👀 **Summary: What You Learned › 1. File-Based Routing with Expo Router**: 파일 트리 = 화면 구조. `_layout.tsx`가 틀, `(tabs)` 같은 괄호 폴더는 경로에 안 나옴.
 - 👀 **Summary: What You Learned › 2. State Splitting with Jotai**: 상품 데이터를 화면 안 배열이 아니라 atom(전역) 에 두고 목록과 상세 화면이 같이 읽어요.
 - 👀 **Summary: What You Learned › 3. Dynamic Screen Rendering**: `[id].tsx` 하나가 모든 상품 상세를 담당, 값은 `useLocalSearchParams`.
@@ -1901,10 +1902,10 @@ app/
 
 1. Start VS Code.
 2. Choose `File`, `Open Folder...`. It is recommended you choose an empty folder however you will create a new folder for your application in the next step.
-3. Create a project with Router included: `npx create-expo-app@latest MyRouterApp --template tabs` (where `MyRouterApp` refers to the name of the application folder you want to create).
+3. Create a project with Router included: `npx create-expo-app@latest MyRouterApp --template tabs@sdk-58` (where `MyRouterApp` refers to the name of the application folder you want to create).
 
 * `Ok to proceed? (y)` - You may be asked to install packages, press `y` or `ENTER` to install the packages and proceed.
-* `Select an Expo SDK version` - Choose `For learning with Expo Go (SDK 54)`.
+* `@sdk-58` picks Expo SDK 58, the version the Expo Go app in the App Store and Google Play runs. Expo Go can only open projects made for its own SDK version, and the steps below are written for the SDK 58 tabs template.
 * The installation may take a minute or two to complete.
 
 4. Move into the project folder: `cd MyRouterApp`.
@@ -1921,7 +1922,7 @@ app/
 
 **🇰🇷 한글 해설**
 
-Week 8 앞부분과 같은데 템플릿만 다름: **`npx create-expo-app@latest MyRouterApp --template tabs`**. `tabs` 템플릿에 Expo Router가 이미 들어 있어요.
+Week 8 앞부분과 같은데 템플릿만 다름: **`npx create-expo-app@latest MyRouterApp --template tabs@sdk-58`**. `tabs` 템플릿에 Expo Router가 이미 들어 있어요.
 
 ### 📘 Running Your New App
 
@@ -1940,6 +1941,8 @@ On a simulator/emulator
 💡 If you receive an error that Expo Go needs to be updated on your device,
 it may be that the version available in the store is outdated. You can manually
 install the latest version by going to (<https://expo.dev/go>).
+
+💡 To run the app in a web browser, press `w` in the terminal. If the page appears but nothing responds when you click, open `app.json`, find the `"web"` section and change `"output": "server"` to `"output": "single"`, then stop the server (`Ctrl+C`) and start it again.
 
 **🇰🇷 한글 해설**
 
@@ -1998,16 +2001,36 @@ app/
   name="settings"
   options={{
     title: 'Settings',
-    tabBarIcon: ({ color }) => <TabBarIcon name="cog" color={color} />,
+    tabBarIcon: ({ color }) => (
+      <SymbolView
+        name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }}
+        tintColor={color}
+        size={28}
+      />
+    ),
   }}
 />
 ```
 
+💡 `SymbolView` (from `expo-symbols`, already imported at the top of the file) shows each platform's own icon set, so it takes one icon name per platform: an SF Symbol name for iOS, and a Material Symbols name for Android and the web. Material names use underscores, like `shopping_cart`.
+
 9. Locate the `<Tabs.Screen>` entry where `name="index"`.
-10. Update the `title` to `Products` and swap out the `tabBarIcon` for a shopping cart icon.
+10. Replace that whole entry with the following, which changes the `title` to `Products` and the icon to a shopping cart. (It also drops the template's info button in the header, which we do not need.)
 
 ```jsx
-tabBarIcon: ({ color }) => <TabBarIcon name="shopping-cart" color={color} />;
+<Tabs.Screen
+  name="index"
+  options={{
+    title: 'Products',
+    tabBarIcon: ({ color }) => (
+      <SymbolView
+        name={{ ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' }}
+        tintColor={color}
+        size={28}
+      />
+    ),
+  }}
+/>
 ```
 
 **🇰🇷 한글 해설**
@@ -2326,11 +2349,13 @@ Here is how our visual route tree will change:
 ```jsx
 Before (Loose Root Files):             After (Nested Stack Layout):
 app/                                   app/
-├── (tabs)/                            ├── (tabs)/
-│   ├── index.tsx                      │   ├── _layout.tsx
-│   └── settings.tsx                   │   ├── index.tsx  <-- (Nested Stack Start)
-└── product/                           │   ├── [id].tsx   <-- (Pushed onto Stack)
-    └── [id].tsx (Tabs hidden)         │   └── settings.tsx
+├── (tabs)/                            └── (tabs)/
+│   ├── index.tsx                          ├── index.tsx        <-- (Redirects / to /products)
+│   └── settings.tsx                       ├── products/
+└── product/                               │   ├── _layout.tsx  <-- (Stack)
+    └── [id].tsx (Tabs hidden)             │   ├── index.tsx    <-- (Nested Stack Start)
+                                           │   └── [id].tsx     <-- (Pushed onto Stack)
+                                           └── settings.tsx
 ```
 
 **🇰🇷 한글 해설**
@@ -2367,11 +2392,11 @@ Your updated `app/(tabs)/` directory should now look exactly like this:
 ```jsx
 app/
 └── (tabs)/
-├── products/          <-- The nested Stack container folder
-│   ├── index.tsx      <-- The product list grid (Main tab screen)
-│   └── [id].tsx       <-- Dynamic product details (Pushes onto stack)
-├── _layout.tsx        <-- The global tab bar controller
-└── settings.tsx       <-- Standalone settings tab screen
+    ├── products/          <-- The nested Stack container folder
+    │   ├── index.tsx      <-- The product list grid (Main tab screen)
+    │   └── [id].tsx       <-- Dynamic product details (Pushes onto stack)
+    ├── _layout.tsx        <-- The global tab bar controller
+    └── settings.tsx       <-- Standalone settings tab screen
 ```
 
 **🇰🇷 한글 해설**
@@ -2423,7 +2448,7 @@ Week 4의 `<Stack.Navigator>` + `<Stack.Screen>`과 똑같은 모양인데, `com
 
 #### 📘 Step 3: Update the Root Tabs Layout
 
-Because we moved the root profile components into a subfolder, we must update our main tab controller file `app/(tabs)/_layout.tsx` so it targets the new folder directory name instead of the raw index file.
+Because we moved the product list into a subfolder, we must update our main tab controller file `app/(tabs)/_layout.tsx` so it targets the new folder directory name instead of the raw index file.
 
 1. Open `app/(tabs)/_layout.tsx`.
 2. Locate the first `<Tabs.Screen>` entry where `name="index"`.
@@ -2439,11 +2464,7 @@ Your updated tab configuration block should look like this:
     headerShown: false, // Hides the outer tab header to prevent double-headers!
     tabBarIcon: ({ color }) => (
       <SymbolView
-        name={{
-          ios: 'cart.fill',
-          android: 'shopping_cart',
-          web: 'shopping-cart',
-        }}
+        name={{ ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' }}
         tintColor={color}
         size={28}
       />
@@ -2457,7 +2478,7 @@ Your updated tab configuration block should look like this:
 **`(tabs)/_layout.tsx` 수정**
 - `name="index"` → **`name="products"`** (이제 파일이 아니라 **폴더 이름**을 가리켜요).
 - **`headerShown: false`**: 탭의 헤더를 숨겨요. 안 그러면 탭 헤더 + Stack 헤더 **두 개**가 보여요(double header).
-- `SymbolView`: 플랫폼마다 다른 아이콘 이름(iOS SF Symbols `cart.fill`, Android `shopping_cart`, Web `shopping-cart`)을 줄 수 있는 아이콘 컴포넌트.
+- `SymbolView`: 플랫폼마다 다른 아이콘 이름(iOS SF Symbols `cart.fill`, Android `shopping_cart`, Web `shopping_cart`)을 줄 수 있는 아이콘 컴포넌트. Material 이름은 **밑줄(_)**을 써요(최신 코스노트에서 `shopping-cart` → `shopping_cart`로 고쳐졌어요).
 
 #### 📘 Step 4: Fix Relative Links
 
@@ -2465,19 +2486,76 @@ Finally, we need to update the navigation link inside our product list grid file
 
 1. Open `app/(tabs)/products/index.tsx`.
 2. Locate the `<Link>` component wrapping your `TouchableOpacity` card.
-3. Change the explicit root path link from `href={"/product/" + item.id}` to a dynamic, localized route template:
+3. Change the link from `/product/${item.id}` (the old root-level folder) to `/products/${item.id}`:
 
 ```jsx
 <Link href={`/products/${item.id}`} asChild>
 ```
-
-Save all open files and press `r` in your terminal to clear the caching bundle.
 
 **🇰🇷 한글 해설**
 
 링크 주소를 새 구조에 맞게 **`/products/${item.id}`** 로. 저장 후 터미널에서 **`r`** 을 눌러 리로드.
 
 이제 흐름: 목록에서 카드 누름 → 탭 바는 그대로, 위 헤더에 "Product Details"와 **뒤로 가기** 버튼.
+
+#### 📘 Step 5: Redirect the Root Path
+
+The product list used to be `app/(tabs)/index.tsx`, the root path `/`. Now that it lives at `app/(tabs)/products/index.tsx`, its path is `/products`, and no file matches `/` any more. The app opens at `/`, so without one more file it starts on an **Unmatched Route** screen.
+
+1. Inside `app/(tabs)/`, create a new file named `index.tsx` (the old file name, now a small redirect).
+2. Paste the following code into it:
+
+```jsx
+import { Redirect } from 'expo-router';
+
+export default function Index() {
+  // Nothing else lives at "/" now, so send the user to the product list.
+  return <Redirect href="/products" />;
+}
+```
+
+3. Every file in `(tabs)` gets a tab, but this one should not. Open `app/(tabs)/_layout.tsx` and add this line just inside `<Tabs>`, above the `products` screen:
+
+```jsx
+<Tabs.Screen name="index" options={{ href: null }} />
+```
+
+`<Redirect>` replaces the current screen with the one in `href` as soon as it renders, so the app opens straight on the Products tab. `href: null` keeps the screen but hides its tab button.
+
+💡 Why inside `(tabs)` and not `app/index.tsx`? The template's root `_layout.tsx` anchors its stack on `(tabs)` (`unstable_settings`), so a redirect at the root puts a second copy of the tabs on top of the first, and the Products header shows a back arrow on the very first screen.
+
+Your finished `app/` directory now looks like this:
+
+```jsx
+app/
+├── _layout.tsx          <-- Global Root Layout file
+├── (tabs)/
+│   ├── _layout.tsx      <-- The global tab bar controller
+│   ├── index.tsx        <-- Redirects "/" to "/products" (no tab button)
+│   ├── products/
+│   │   ├── _layout.tsx  <-- The Products tab's Stack
+│   │   ├── index.tsx    <-- The product list. Maps to route: /products
+│   │   └── [id].tsx     <-- Product details. Maps to route: /products/42
+│   └── settings.tsx     <-- Settings tab. Maps to route: /settings
+├── +html.tsx
+├── +not-found.tsx
+└── modal.tsx
+```
+
+Save all open files and press `r` in your terminal to clear the caching bundle.
+
+💡 Moving files while `npx expo start` is running can leave a red squiggle under a correct `href`, because Expo writes the list of routes into a type file that can fall behind. Stop the server (`Ctrl+C`) and start it again.
+
+**🇰🇷 한글 해설**
+
+(2026년 11월 코스노트에 새로 생긴 단계) 목록을 `app/(tabs)/products/index.tsx`로 옮기면 주소가 `/products`가 되고, **`/`에 맞는 파일이 없어져요**. 앱은 `/`로 열리니까 **Unmatched Route** 화면부터 떠요.
+
+해결 3단계:
+1. `app/(tabs)/index.tsx`를 새로 만들고 `return <Redirect href="/products" />;`. `Redirect`는 그려지자마자 현재 화면을 `href` 화면으로 **바꿔치기**해요(`router.replace`와 같은 효과).
+2. `(tabs)` 안 파일은 전부 탭 버튼이 생기니까, `_layout.tsx`의 `<Tabs>` 안에 `<Tabs.Screen name="index" options={{ href: null }} />`. **`href: null`** = 화면은 두고 탭 버튼만 숨기기.
+3. 왜 `app/index.tsx`(루트)가 아니라 `(tabs)` 안에? 템플릿의 루트 `_layout.tsx`가 `unstable_settings`로 `(tabs)`를 **anchor**(맨 아래 화면)로 고정해서, 루트에 redirect를 두면 탭이 두 겹으로 쌓이고 첫 화면에 뒤로 가기 화살표가 생겨요.
+
+💡 서버가 켜진 채로 파일을 옮기면 맞는 `href`에도 빨간 줄이 남을 수 있어요(경로 타입 파일이 늦게 갱신됨). `Ctrl+C` 후 다시 `npx expo start`.
 
 ### 📘 Summary: What You Learned
 
@@ -2530,7 +2608,7 @@ Here is a summary of the core concepts, tools, and structural patterns you maste
 1. Expo를 쓰는 이유 4가지? → 네이티브 설정 없음, 통합 API, OTA 업데이트, 한 코드로 Android/iOS/Web
 2. Bare RN과 Expo(Managed)의 가장 큰 차이? → Bare는 네이티브 프로젝트 2개 직접 관리(iOS는 Mac 필요), Expo는 JS/TS만
 3. `npx expo start`가 켜는 번들러 이름? → **Metro**. Expo Go는 "앱용 브라우저"
-4. 새 프로젝트 명령? → `npx create-expo-app myapp --template blank` (Router는 `--template tabs`)
+4. 새 프로젝트 명령? → `npx create-expo-app@latest myapp --template blank@sdk-58` (Router는 `--template tabs@sdk-58`)
 5. 학교 Wi-Fi에서 연결 안 될 때 옵션? → `--tunnel`
 6. `interface Props { name: string; excited?: boolean }`에서 `?`의 뜻? → 선택(optional) prop
 7. 빈 배열 state에 타입 주기? → `useState<Post[]>([])`
@@ -2683,7 +2761,7 @@ const styles = StyleSheet.create({
 ### 로컬에서 진짜 Expo Router로 해 보기
 
 ```bash
-npx create-expo-app@latest MyRouterApp --template tabs
+npx create-expo-app@latest MyRouterApp --template tabs@sdk-58
 cd MyRouterApp
 npm install jotai
 npx expo start --tunnel

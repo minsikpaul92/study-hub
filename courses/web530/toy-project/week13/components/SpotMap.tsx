@@ -72,7 +72,7 @@ export default function SpotMap({ focusId, focusAt, onOpenSpot, onAddSpot }: Spo
         style={{ flex: 1 }}
         initialRegion={NEWNHAM}
         showsUserLocation={!!myLocation}
-        showsPointsOfInterest={false}
+        showsPointsOfInterests={false}
         onLongPress={startDraft}
       >
         <Polygon coordinates={CAMPUS_OUTLINE} strokeWidth={2} strokeColor={colors.primary} fillColor="rgba(79, 70, 229, 0.12)" />
