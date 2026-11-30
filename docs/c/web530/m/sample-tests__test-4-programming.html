@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEB530 Test 4 – Practice Programming Questions · WEB530</title><meta name="description" content="WEB530 Test 4 – Practice Programming Questions · WEB530">
+<script>(function(){var t='dark';try{t=localStorage.getItem('studyhub-theme')||'dark';}catch(e){}document.documentElement.dataset.theme=t;})();</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../../assets/site.css?v=eafba866">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head><body>
+<header class="topbar"><div class="in">
+<a class="brand" href="../../../index.html">study<span>-hub</span></a>
+<nav class="crumbs"><span>/</span><a href="../../../c/web530/index.html">WEB530</a><span>/</span><a href="../../../c/web530/materials.html">자료</a><span>/</span><span>WEB530 Test 4 – Practice Programming Questions</span></nav><div class="spacer"></div><button class="iconbtn toc-toggle" id="toc-toggle" aria-label="목차">☰ 목차</button>
+<button class="iconbtn" id="theme" aria-label="테마 바꾸기">🌙<span class="t"> 다크</span></button>
+</div></header>
+<div class="doc"><nav class="toc" aria-label="목차"><div class="t">목차</div><ol><li class="l2"><a href="#before-you-start">Before you start</a></li><li class="l2"><a href="#question-1-gym-class-booking-7-marks-about-12-minutes">Question 1 – Gym Class Booking (7 marks, about 12 minutes)</a></li><li class="l3"><a href="#starter">Starter</a></li><li class="l3"><a href="#checking-your-work">Checking your work</a></li><li class="l2"><a href="#question-2-plant-shop-7-marks-about-16-minutes">Question 2 – Plant Shop (7 marks, about 16 minutes)</a></li><li class="l3"><a href="#starter-1">Starter</a></li><li class="l3"><a href="#checking-your-work-1">Checking your work</a></li></ol></nav>
+<article class="md"><p>Source: <a href="https://github.com/nick-romanidis/web530-2267-nsa" target="_blank" rel="noopener">https://github.com/nick-romanidis/web530-2267-nsa</a> (sample-test-questions/test-4-programming.md)</p>
+<h1 id="web530-test-4-practice-programming-questions">WEB530 Test 4 – Practice Programming Questions <a class="anchor" aria-label="링크" href="#web530-test-4-practice-programming-questions">#</a></h1>
+<p>These are practice questions for Test 4. The test has <strong>two programming questions</strong>, and there is one practice question for each. They practise the <strong>same skills at about the same difficulty</strong>:</p>
+<ul>
+<li><strong>Question 1</strong> adds TypeScript types to an app that already works: a union of allowed values, state that can be <code>null</code>, an interface for a component's props (including an optional prop and a function prop), typed event handlers, and fixing a bug the type checker finds.</li>
+<li><strong>Question 2</strong> turns a copy of a Cloud Firestore response into a list: an interface for the plain data, a function that unwraps one Firestore document (the id, each wrapped value, whole numbers that arrive as strings, missing fields), state typed as an array, and a <code>FlatList</code>.</li>
+</ul>
+<p>The test questions ask for different things than these, in different apps, so don't memorise these answers. If you can explain every line of your answers here, you're ready.</p>
+<p><strong>How the test works.</strong> Each test question comes with its own starter Snack, already set up, with the file already named <code>App.tsx</code>. The instructions are in a comment at the top of <code>App.tsx</code>, the same as in the starters below, so you can work without switching tabs. When you finish, you copy <code>App.tsx</code> into the answer box. The <strong>Web</strong> preview is enough for both questions.</p>
+<p>The rest of the test (short answer and multiple choice) covers Expo Router and Firebase too, but you'll write those answers in Blackboard, not in Snack.</p>
+<p>Total: 14 marks. Suggested time: about 28 minutes for both.</p>
+<h2 id="before-you-start">Before you start <a class="anchor" aria-label="링크" href="#before-you-start">#</a></h2>
+<ul>
+<li>Do each question in its own Snack. Open <a class="run" href="https://snack.expo.dev" target="_blank" rel="noopener">https://snack.expo.dev</a> and keep it on SDK 54, the default. You don't need to change <code>package.json</code>: both questions only use <code>react</code> and <code>react-native</code>.</li>
+<li>Rename <code>App.js</code> to <code>App.tsx</code>: in the file list, open the three-dot menu next to <code>App.js</code> and choose <strong>Rename to App.tsx</strong>.</li>
+<li>Replace everything in <code>App.tsx</code> with that question's starter.</li>
+<li>Use the <strong>Web</strong> preview.</li>
+<li>Red squiggles in the editor are TypeScript errors. Hover over one to read it. The app still runs while they're there, so look at the editor, not the preview, to know when you're done. The &quot;No errors&quot; message at the bottom only counts errors that stop the app, not type errors.</li>
+<li>Use the course notes at <a href="https://seneca-ictoer.github.io/WEB530/" target="_blank" rel="noopener">https://seneca-ictoer.github.io/WEB530/</a> and the Week 8 (TypeScript) and Week 10 (Firebase) notes.</li>
+<li>On the test you will not be able to log in to Expo or save the Snack, so practise working in an unsaved Snack and copying <code>App.tsx</code> somewhere safe every few minutes.</li>
+</ul>
+<hr />
+<h2 id="question-1-gym-class-booking-7-marks-about-12-minutes">Question 1 – Gym Class Booking (7 marks, about 12 minutes) <a class="anchor" aria-label="링크" href="#question-1-gym-class-booking-7-marks-about-12-minutes">#</a></h2>
+<p>A gym's class list: search, filter by level and book a class. The app already works, but it has no types yet. Everything you need to do is in the comment at the top of <code>App.tsx</code>.</p>
+<h3 id="starter">Starter <a class="anchor" aria-label="링크" href="#starter">#</a></h3>
+<p><em>App.tsx</em></p>
+<pre class="hl"><code class="language-tsx"><span class="cm">/*</span>
+<span class="cm">  WEB530 Test 4 practice - Question 1: Gym Class Booking (7 marks)</span>
+
+<span class="cm">  This app already works: search the classes, filter them by level and</span>
+<span class="cm">  book one. It is a TypeScript file with no types in it, so the editor</span>
+<span class="cm">  shows red squiggles. Add the types. Do not change what the app does,</span>
+<span class="cm">  except for the one fix asked for below. When you finish, App.tsx</span>
+<span class="cm">  should have no red squiggles and no `any`.</span>
+
+<span class="cm">  The data (3 marks)</span>
+<span class="cm">  - Add a type named Level that allows only "beginner", "intermediate"</span>
+<span class="cm">    and "advanced".</span>
+<span class="cm">  - Add an interface named GymClass that describes one item in CLASSES.</span>
+<span class="cm">    Some classes have no spotsLeft, because they have no limit, so the</span>
+<span class="cm">    interface has to allow that. Then give CLASSES the type GymClass[].</span>
+<span class="cm">  - Once CLASSES is typed, one class gets a squiggle because its level</span>
+<span class="cm">    is not allowed. That class is for experienced boxers: change its</span>
+<span class="cm">    level to "advanced".</span>
+
+<span class="cm">  ClassCard props (1 mark)</span>
+<span class="cm">  - Add an interface named ClassCardProps and use it for ClassCard's</span>
+<span class="cm">    props. onBook is a function that receives the class id (a string)</span>
+<span class="cm">    and returns nothing.</span>
+
+<span class="cm">  State and handlers (3 marks)</span>
+<span class="cm">  - bookedId starts as null, because nothing is booked. Type it so it</span>
+<span class="cm">    can hold a class id or null.</span>
+<span class="cm">  - filter must only ever be "all" or a Level. Type the filter state</span>
+<span class="cm">    that way, and type FILTERS to match.</span>
+<span class="cm">  - Give handleSearch's and book's parameters types.</span>
+<span class="cm">*/</span>
+
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useState</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"react"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">View</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">Text</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">TextInput</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">Pressable</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">Button</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">ScrollView</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">StyleSheet</span><span class="p">,</span>
+<span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"react-native"</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">CLASSES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s2">"c1"</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Morning Yoga"</span><span class="p">,</span><span class="w"> </span><span class="nx">level</span><span class="o">:</span><span class="w"> </span><span class="s2">"beginner"</span><span class="p">,</span><span class="w"> </span><span class="nx">spotsLeft</span><span class="o">:</span><span class="w"> </span><span class="kt">4</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s2">"c2"</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Spin"</span><span class="p">,</span><span class="w"> </span><span class="nx">level</span><span class="o">:</span><span class="w"> </span><span class="s2">"intermediate"</span><span class="p">,</span><span class="w"> </span><span class="nx">spotsLeft</span><span class="o">:</span><span class="w"> </span><span class="kt">0</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s2">"c3"</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Open Swim"</span><span class="p">,</span><span class="w"> </span><span class="nx">level</span><span class="o">:</span><span class="w"> </span><span class="s2">"beginner"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s2">"c4"</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Boxing"</span><span class="p">,</span><span class="w"> </span><span class="nx">level</span><span class="o">:</span><span class="w"> </span><span class="s2">"expert"</span><span class="p">,</span><span class="w"> </span><span class="nx">spotsLeft</span><span class="o">:</span><span class="w"> </span><span class="kt">6</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s2">"c5"</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Pilates"</span><span class="p">,</span><span class="w"> </span><span class="nx">level</span><span class="o">:</span><span class="w"> </span><span class="s2">"intermediate"</span><span class="p">,</span><span class="w"> </span><span class="nx">spotsLeft</span><span class="o">:</span><span class="w"> </span><span class="kt">2</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s2">"c6"</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Circuit Training"</span><span class="p">,</span><span class="w"> </span><span class="nx">level</span><span class="o">:</span><span class="w"> </span><span class="s2">"advanced"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">];</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">FILTERS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"all"</span><span class="p">,</span><span class="w"> </span><span class="s2">"beginner"</span><span class="p">,</span><span class="w"> </span><span class="s2">"intermediate"</span><span class="p">,</span><span class="w"> </span><span class="s2">"advanced"</span><span class="p">];</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">ClassCard</span><span class="p">({</span><span class="w"> </span><span class="nx">gymClass</span><span class="p">,</span><span class="w"> </span><span class="nx">booked</span><span class="p">,</span><span class="w"> </span><span class="nx">onBook</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">full</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">gymClass</span><span class="p">.</span><span class="nx">spotsLeft</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">spots</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="nx">gymClass</span><span class="p">.</span><span class="nx">spotsLeft</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="kc">undefined</span>
+<span class="w">      </span><span class="o">?</span><span class="w"> </span><span class="s2">"No limit"</span>
+<span class="w">      </span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">gymClass</span><span class="p">.</span><span class="nx">spotsLeft</span><span class="si">}</span><span class="sb"> spots left`</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">booked</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">styles.cardBooked</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">styles.card</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">name</span><span class="p">}&gt;{</span><span class="nx">gymClass</span><span class="p">.</span><span class="nx">name</span><span class="p">}&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">detail</span><span class="p">}&gt;</span>
+<span class="w">        </span><span class="p">{</span><span class="nx">gymClass</span><span class="p">.</span><span class="nx">level</span><span class="p">}</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">{</span><span class="nx">spots</span><span class="p">}</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Button</span>
+<span class="w">        </span><span class="na">title</span><span class="o">=</span><span class="p">{</span><span class="nx">booked</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"Booked"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">full</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"Full"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"Book"</span><span class="p">}</span>
+<span class="w">        </span><span class="na">disabled</span><span class="o">=</span><span class="p">{</span><span class="nx">booked</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">full</span><span class="p">}</span>
+<span class="w">        </span><span class="na">onPress</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">onBook</span><span class="p">(</span><span class="nx">gymClass</span><span class="p">.</span><span class="nx">id</span><span class="p">)}</span>
+<span class="w">      </span><span class="p">/&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">MyApp</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">search</span><span class="p">,</span><span class="w"> </span><span class="nx">setSearch</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s2">""</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">filter</span><span class="p">,</span><span class="w"> </span><span class="nx">setFilter</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s2">"all"</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">bookedId</span><span class="p">,</span><span class="w"> </span><span class="nx">setBookedId</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">handleSearch</span><span class="p">(</span><span class="nx">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">setSearch</span><span class="p">(</span><span class="nx">text</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">book</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">setBookedId</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">shown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">CLASSES</span><span class="p">.</span><span class="nx">filter</span><span class="p">(</span>
+<span class="w">    </span><span class="p">(</span><span class="nx">c</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">      </span><span class="p">(</span><span class="nx">filter</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"all"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">level</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">filter</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">      </span><span class="nx">c</span><span class="p">.</span><span class="nx">name</span><span class="p">.</span><span class="nx">toLowerCase</span><span class="p">().</span><span class="nx">includes</span><span class="p">(</span><span class="nx">search</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">toLowerCase</span><span class="p">())</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">booked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">CLASSES</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">c</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">bookedId</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">ScrollView</span><span class="w"> </span><span class="na">contentContainerStyle</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">container</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">heading</span><span class="p">}&gt;</span><span class="nx">Gym</span><span class="w"> </span><span class="nx">Classes</span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">TextInput</span>
+<span class="w">        </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">input</span><span class="p">}</span>
+<span class="w">        </span><span class="na">placeholder</span><span class="o">=</span><span class="s">"Search classes"</span>
+<span class="w">        </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">search</span><span class="p">}</span>
+<span class="w">        </span><span class="na">onChangeText</span><span class="o">=</span><span class="p">{</span><span class="nx">handleSearch</span><span class="p">}</span>
+<span class="w">      </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">filters</span><span class="p">}&gt;</span>
+<span class="w">        </span><span class="p">{</span><span class="nx">FILTERS</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">f</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">Pressable</span>
+<span class="w">            </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">f</span><span class="p">}</span>
+<span class="w">            </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">filter</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">f</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">styles.filterOn</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">styles.filter</span><span class="p">}</span>
+<span class="w">            </span><span class="na">onPress</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setFilter</span><span class="p">(</span><span class="nx">f</span><span class="p">)}</span>
+<span class="w">          </span><span class="p">&gt;</span>
+<span class="w">            </span><span class="p">&lt;</span><span class="nt">Text</span><span class="p">&gt;{</span><span class="nx">f</span><span class="p">}&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;/</span><span class="nt">Pressable</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">))}</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">message</span><span class="p">}&gt;</span>
+<span class="w">        </span><span class="p">{</span><span class="nx">booked</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="sb">`Booked: </span><span class="si">${</span><span class="nx">booked</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"Nothing booked yet"</span><span class="p">}</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">shown</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">c</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">ClassCard</span>
+<span class="w">          </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">c</span><span class="p">.</span><span class="nx">id</span><span class="p">}</span>
+<span class="w">          </span><span class="na">gymClass</span><span class="o">=</span><span class="p">{</span><span class="nx">c</span><span class="p">}</span>
+<span class="w">          </span><span class="na">booked</span><span class="o">=</span><span class="p">{</span><span class="nx">c</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">bookedId</span><span class="p">}</span>
+<span class="w">          </span><span class="na">onBook</span><span class="o">=</span><span class="p">{</span><span class="nx">book</span><span class="p">}</span>
+<span class="w">        </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">))}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">ScrollView</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">styles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">StyleSheet</span><span class="p">.</span><span class="nx">create</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">container</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">paddingTop</span><span class="o">:</span><span class="w"> </span><span class="kt">60</span><span class="p">,</span><span class="w"> </span><span class="nx">paddingHorizontal</span><span class="o">:</span><span class="w"> </span><span class="kt">20</span><span class="p">,</span><span class="w"> </span><span class="nx">paddingBottom</span><span class="o">:</span><span class="w"> </span><span class="kt">40</span><span class="p">,</span><span class="w"> </span><span class="nx">gap</span><span class="o">:</span><span class="w"> </span><span class="kt">12</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">heading</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">28</span><span class="p">,</span><span class="w"> </span><span class="nx">fontWeight</span><span class="o">:</span><span class="w"> </span><span class="s2">"700"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">input</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">borderWidth</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">borderColor</span><span class="o">:</span><span class="w"> </span><span class="s2">"#ccc"</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">borderRadius</span><span class="o">:</span><span class="w"> </span><span class="kt">8</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">padding</span><span class="o">:</span><span class="w"> </span><span class="kt">12</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="p">,</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">filters</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">flexDirection</span><span class="o">:</span><span class="w"> </span><span class="s2">"row"</span><span class="p">,</span><span class="w"> </span><span class="nx">flexWrap</span><span class="o">:</span><span class="w"> </span><span class="s2">"wrap"</span><span class="p">,</span><span class="w"> </span><span class="nx">gap</span><span class="o">:</span><span class="w"> </span><span class="kt">8</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">filter</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">paddingVertical</span><span class="o">:</span><span class="w"> </span><span class="kt">6</span><span class="p">,</span><span class="w"> </span><span class="nx">paddingHorizontal</span><span class="o">:</span><span class="w"> </span><span class="kt">12</span><span class="p">,</span><span class="w"> </span><span class="nx">borderRadius</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="p">,</span><span class="w"> </span><span class="nx">borderWidth</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="p">,</span><span class="w"> </span><span class="nx">borderColor</span><span class="o">:</span><span class="w"> </span><span class="s2">"#ccc"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">filterOn</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">paddingVertical</span><span class="o">:</span><span class="w"> </span><span class="kt">6</span><span class="p">,</span><span class="w"> </span><span class="nx">paddingHorizontal</span><span class="o">:</span><span class="w"> </span><span class="kt">12</span><span class="p">,</span><span class="w"> </span><span class="nx">borderRadius</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="p">,</span><span class="w"> </span><span class="nx">borderWidth</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="p">,</span><span class="w"> </span><span class="nx">borderColor</span><span class="o">:</span><span class="w"> </span><span class="s2">"#2E7D32"</span><span class="p">,</span><span class="w"> </span><span class="nx">backgroundColor</span><span class="o">:</span><span class="w"> </span><span class="s2">"#E8F5E9"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="p">,</span><span class="w"> </span><span class="nx">color</span><span class="o">:</span><span class="w"> </span><span class="s2">"#555"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">card</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">padding</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="p">,</span><span class="w"> </span><span class="nx">borderRadius</span><span class="o">:</span><span class="w"> </span><span class="kt">8</span><span class="p">,</span><span class="w"> </span><span class="nx">backgroundColor</span><span class="o">:</span><span class="w"> </span><span class="s2">"#F5F5F5"</span><span class="p">,</span><span class="w"> </span><span class="nx">gap</span><span class="o">:</span><span class="w"> </span><span class="kt">4</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">cardBooked</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">padding</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="p">,</span><span class="w"> </span><span class="nx">borderRadius</span><span class="o">:</span><span class="w"> </span><span class="kt">8</span><span class="p">,</span><span class="w"> </span><span class="nx">backgroundColor</span><span class="o">:</span><span class="w"> </span><span class="s2">"#E8F5E9"</span><span class="p">,</span><span class="w"> </span><span class="nx">gap</span><span class="o">:</span><span class="w"> </span><span class="kt">4</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">18</span><span class="p">,</span><span class="w"> </span><span class="nx">fontWeight</span><span class="o">:</span><span class="w"> </span><span class="s2">"600"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">detail</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">14</span><span class="p">,</span><span class="w"> </span><span class="nx">color</span><span class="o">:</span><span class="w"> </span><span class="s2">"#666"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">});</span>
+</code></pre>
+<h3 id="checking-your-work">Checking your work <a class="anchor" aria-label="링크" href="#checking-your-work">#</a></h3>
+<ul>
+<li>Before you add any types, try the app so you know what it does: type <code>yo</code> in the search box and only <strong>Morning Yoga</strong> shows. Tap <strong>beginner</strong> and only the two beginner classes show. <strong>Spin</strong> says <strong>Full</strong>, and <strong>Open Swim</strong> says <code>No limit</code>. Book <strong>Pilates</strong>, and the message says <code>Booked: Pilates</code>.</li>
+<li>When you finish, there are <strong>no red squiggles anywhere in the file</strong>. Scroll from top to bottom to check.</li>
+<li>Boxing now shows <code>advanced - 6 spots left</code>, and everything else behaves exactly as before.</li>
+<li>Prove your types are doing their job. Make each of these mistakes, check that a squiggle appears, then undo it:
+<ul>
+<li>Change a class's level in <code>CLASSES</code> to <code>&quot;expert&quot;</code>.</li>
+<li>Remove <code>spotsLeft</code> from <strong>Morning Yoga</strong>. There should be <strong>no</strong> squiggle, because <code>spotsLeft</code> is optional. Put it back.</li>
+<li>Add <code>&quot;everything&quot;</code> to <code>FILTERS</code>.</li>
+<li>Change <code>book</code>'s parameter to <code>id: number</code>.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="question-2-plant-shop-7-marks-about-16-minutes">Question 2 – Plant Shop (7 marks, about 16 minutes) <a class="anchor" aria-label="링크" href="#question-2-plant-shop-7-marks-about-16-minutes">#</a></h2>
+<p>A plant shop's stock, from a copy of what Firestore sent back. Everything you need to do is in the comment at the top of <code>App.tsx</code>.</p>
+<h3 id="starter-1">Starter <a class="anchor" aria-label="링크" href="#starter-1">#</a></h3>
+<p><em>App.tsx</em></p>
+<pre class="hl"><code class="language-tsx"><span class="cm">/*</span>
+<span class="cm">  WEB530 Test 4 practice - Question 2: Plant Shop (7 marks)</span>
+
+<span class="cm">  A plant shop keeps its plants in a Cloud Firestore collection named</span>
+<span class="cm">  plants. You cannot reach Firebase here, so RESPONSE below is a copy of</span>
+<span class="cm">  what Firestore sent back for a GET on that collection. Your app turns</span>
+<span class="cm">  it into a list. The Web preview is enough. No styling is needed: every</span>
+<span class="cm">  style you need is at the bottom.</span>
+
+<span class="cm">  Careful: each document has a name (its path, which ends with the</span>
+<span class="cm">  document id) AND a field called name (the plant's name). They are not</span>
+<span class="cm">  the same thing.</span>
+
+<span class="cm">  Plain plants (4 marks)</span>
+<span class="cm">  - Add an interface named Plant: id, name, price, stock and indoor.</span>
+<span class="cm">    price and stock are numbers, and indoor is true or false.</span>
+<span class="cm">  - Write a function toPlant(doc: FirestoreDocument): Plant:</span>
+<span class="cm">      - id is the document id.</span>
+<span class="cm">      - stock must be a number.</span>
+<span class="cm">      - The last document has no name and no stock. It must show as</span>
+<span class="cm">        "Unnamed plant", sold out. Any other missing field should not</span>
+<span class="cm">        crash the app either.</span>
+
+<span class="cm">  The list (2 marks)</span>
+<span class="cm">  - Show the plants in a FlatList, with the id as the key. Each row</span>
+<span class="cm">    shows three lines, for example:</span>
+<span class="cm">        Monstera</span>
+<span class="cm">        $34.99 - Indoor          (or Outdoor; always two decimals)</span>
+<span class="cm">        12 in stock              (or Sold out when stock is 0)</span>
+<span class="cm">  - At the top of the list, as part of the list, show how many plants</span>
+<span class="cm">    there are, for example "4 plants" (styles.count). Use EMPTY_RESPONSE</span>
+<span class="cm">    instead of RESPONSE to check that it says "0 plants" and nothing</span>
+<span class="cm">    crashes, then change it back.</span>
+
+<span class="cm">  Remove sold out (1 mark)</span>
+<span class="cm">  - Keep the plants in state, typed as an array of Plant. A</span>
+<span class="cm">    "Remove sold out" button above the list removes every sold-out</span>
+<span class="cm">    plant, so the count goes down.</span>
+
+<span class="cm">  When you finish, App.tsx should have no red squiggles and no `any`.</span>
+<span class="cm">*/</span>
+
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useState</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"react"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">View</span><span class="p">,</span><span class="w"> </span><span class="nx">Text</span><span class="p">,</span><span class="w"> </span><span class="nx">FlatList</span><span class="p">,</span><span class="w"> </span><span class="nx">Button</span><span class="p">,</span><span class="w"> </span><span class="nx">StyleSheet</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"react-native"</span><span class="p">;</span>
+
+<span class="c1">// What Firestore sends for one document in the plants collection.</span>
+<span class="c1">// Every value is wrapped in an object that names its type, and whole</span>
+<span class="c1">// numbers arrive as strings. A field can be missing.</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">FirestoreDocument</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">fields</span><span class="o">?:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">name</span><span class="o">?:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">stringValue</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="nx">price</span><span class="o">?:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">doubleValue</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="nx">stock</span><span class="o">?:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">integerValue</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="nx">indoor</span><span class="o">?:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">booleanValue</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="c1">// A copy of a real response from GET .../documents/plants.</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">RESPONSE</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">documents?</span><span class="o">:</span><span class="w"> </span><span class="kt">FirestoreDocument</span><span class="p">[]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">documents</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"projects/plant-shop-3c9d2/databases/(default)/documents/plants/aT6vN1qLp8"</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">fields</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">stringValue</span><span class="o">:</span><span class="w"> </span><span class="s2">"Monstera"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">doubleValue</span><span class="o">:</span><span class="w"> </span><span class="kt">34.99</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">stock</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">integerValue</span><span class="o">:</span><span class="w"> </span><span class="s2">"12"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">indoor</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">booleanValue</span><span class="o">:</span><span class="w"> </span><span class="kt">true</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"projects/plant-shop-3c9d2/databases/(default)/documents/plants/H2kWm7Rx0e"</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">fields</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">stringValue</span><span class="o">:</span><span class="w"> </span><span class="s2">"Snake Plant"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">doubleValue</span><span class="o">:</span><span class="w"> </span><span class="kt">24.5</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">stock</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">integerValue</span><span class="o">:</span><span class="w"> </span><span class="s2">"0"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">indoor</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">booleanValue</span><span class="o">:</span><span class="w"> </span><span class="kt">true</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"projects/plant-shop-3c9d2/databases/(default)/documents/plants/qZ4cY9bTu5"</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">fields</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">stringValue</span><span class="o">:</span><span class="w"> </span><span class="s2">"Lavender"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">doubleValue</span><span class="o">:</span><span class="w"> </span><span class="kt">12</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">stock</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">integerValue</span><span class="o">:</span><span class="w"> </span><span class="s2">"30"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">indoor</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">booleanValue</span><span class="o">:</span><span class="w"> </span><span class="kt">false</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"projects/plant-shop-3c9d2/databases/(default)/documents/plants/Lm3Ps8Dv1j"</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">fields</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">doubleValue</span><span class="o">:</span><span class="w"> </span><span class="kt">9.99</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">indoor</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">booleanValue</span><span class="o">:</span><span class="w"> </span><span class="kt">false</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="p">};</span>
+
+<span class="c1">// An empty collection comes back like this, with no documents at all.</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">EMPTY_RESPONSE</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">documents?</span><span class="o">:</span><span class="w"> </span><span class="kt">FirestoreDocument</span><span class="p">[]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{};</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">MyApp</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">container</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">heading</span><span class="p">}&gt;</span><span class="nx">Plant</span><span class="w"> </span><span class="nx">Shop</span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">styles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">StyleSheet</span><span class="p">.</span><span class="nx">create</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">container</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">flex</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="p">,</span><span class="w"> </span><span class="nx">paddingTop</span><span class="o">:</span><span class="w"> </span><span class="kt">60</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">heading</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">28</span><span class="p">,</span><span class="w"> </span><span class="nx">fontWeight</span><span class="o">:</span><span class="w"> </span><span class="s2">"700"</span><span class="p">,</span><span class="w"> </span><span class="nx">paddingHorizontal</span><span class="o">:</span><span class="w"> </span><span class="kt">20</span><span class="p">,</span><span class="w"> </span><span class="nx">marginBottom</span><span class="o">:</span><span class="w"> </span><span class="kt">8</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">count</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="p">,</span><span class="w"> </span><span class="nx">color</span><span class="o">:</span><span class="w"> </span><span class="s2">"#555"</span><span class="p">,</span><span class="w"> </span><span class="nx">paddingHorizontal</span><span class="o">:</span><span class="w"> </span><span class="kt">20</span><span class="p">,</span><span class="w"> </span><span class="nx">paddingVertical</span><span class="o">:</span><span class="w"> </span><span class="kt">8</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">row</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">padding</span><span class="o">:</span><span class="w"> </span><span class="kt">20</span><span class="p">,</span><span class="w"> </span><span class="nx">borderBottomWidth</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="p">,</span><span class="w"> </span><span class="nx">borderColor</span><span class="o">:</span><span class="w"> </span><span class="s2">"#ddd"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">18</span><span class="p">,</span><span class="w"> </span><span class="nx">fontWeight</span><span class="o">:</span><span class="w"> </span><span class="s2">"600"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">detail</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">14</span><span class="p">,</span><span class="w"> </span><span class="nx">color</span><span class="o">:</span><span class="w"> </span><span class="s2">"#666"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">soldOut</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">14</span><span class="p">,</span><span class="w"> </span><span class="nx">color</span><span class="o">:</span><span class="w"> </span><span class="s2">"#C62828"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">});</span>
+</code></pre>
+<h3 id="checking-your-work-1">Checking your work <a class="anchor" aria-label="링크" href="#checking-your-work-1">#</a></h3>
+<ul>
+<li>Under <strong>Plant Shop</strong> and the <strong>Remove sold out</strong> button, the list starts with <code>4 plants</code>.</li>
+<li>The first row reads <code>Monstera</code>, <code>$34.99 - Indoor</code>, <code>12 in stock</code>. <strong>Lavender</strong>'s price shows as <code>$12.00</code>.</li>
+<li><strong>Snake Plant</strong> and the last row both say <code>Sold out</code>. The last row is <code>Unnamed plant</code>, <code>$9.99 - Outdoor</code>.</li>
+<li>Press <strong>Remove sold out</strong>. Only <strong>Monstera</strong> and <strong>Lavender</strong> are left, and the count says <code>2 plants</code>.</li>
+<li>Change <code>RESPONSE</code> to <code>EMPTY_RESPONSE</code> where you use it. The app shows <code>0 plants</code> and doesn't crash. Change it back.</li>
+<li>There are no red squiggles, and the browser console has no warning about a missing <code>key</code>.</li>
+<li>Add <code>console.log(plants[0].id);</code> above your <code>return</code> for a moment. The browser console should print <code>aT6vN1qLp8</code>, not the whole <code>projects/...</code> path. Remove it when you're done.</li>
+</ul>
+</article></div>
+<script>(function(){var links=[].slice.call(document.querySelectorAll('.toc a'));var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('active');});var a=map[e.target.id];if(a){a.classList.add('active');a.scrollIntoView({block:'nearest'});}}});},{rootMargin:'-70px 0px -75% 0px'});
+document.querySelectorAll('.md h2[id], .md h3[id]').forEach(function(h){io.observe(h);});})();</script>
+<script>
+(function(){var b=document.getElementById('theme');function lab(){var d=document.documentElement.dataset.theme==='dark';b.innerHTML=d?'☀️<span class="t"> 라이트</span>':'🌙<span class="t"> 다크</span>';b.title=d?'라이트 모드로':'다크 모드로';}lab();b.onclick=function(){var n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('studyhub-theme',n);}catch(e){}lab();};
+var t=document.getElementById('toc-toggle'),toc=document.querySelector('.toc');if(t&&toc){t.onclick=function(){toc.classList.toggle('open');};toc.addEventListener('click',function(e){if(e.target.closest('a'))toc.classList.remove('open');});}
+document.querySelectorAll('.md pre').forEach(function(p){var c=document.createElement('button');c.className='copy';c.textContent='복사';c.onclick=function(){navigator.clipboard.writeText(p.querySelector('code').innerText).then(function(){c.textContent='복사됨';setTimeout(function(){c.textContent='복사';},1200);});};p.appendChild(c);});
+})();
+</script>
+<script src="../../../assets/sync.js?v=eafba866"></script><script src="../../../assets/timer.js?v=eafba866"></script><script src="../../../assets/snack.js?v=eafba866"></script><script src="../../../assets/resume.js?v=eafba866"></script>
+</body></html>
