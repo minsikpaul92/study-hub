@@ -1673,5 +1673,317 @@
     "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-07.1-notes.md#step-3---find-the-address"
    }
   ]
+ },
+ {
+  "week": 8,
+  "topic": "Function props",
+  "level": 2,
+  "q": "`function book(id: string) { setBookedId(id); }` is passed as `onBook={book}`. Which line belongs in the props interface?",
+  "opts": [
+   "onBook: (id: string) => void;",
+   "onBook: string;",
+   "onBook: () => string;",
+   "onBook: function;"
+  ],
+  "ex": "함수 prop 타입은 `(매개변수: 타입) => 반환타입`. 아무것도 안 돌려주면 void. `function`은 TS 타입이 아니고, `() => string`은 반대 모양이에요.",
+  "refs": [
+   {
+    "label": "Test 4 Practice · Question 1",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/sample-test-questions/test-4-programming.md"
+   },
+   {
+    "label": "Week 8.1 Notes · Typed Props",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-08.1-notes.md"
+   }
+  ]
+ },
+ {
+  "week": 8,
+  "topic": "Union types",
+  "level": 3,
+  "q": "`FILTERS` is `[\"all\", \"beginner\", \"advanced\"]` with no type, and `filter` is `useState<\"all\" | Level>(\"all\")`. Why does `onPress={() => setFilter(f)}` inside `FILTERS.map((f) => ...)` get a red squiggle?",
+  "opts": [
+   "`FILTERS` is inferred as `string[]`, so `f` is a `string`, which is wider than `\"all\" | Level`. Type it `FILTERS: (\"all\" | Level)[]`.",
+   "`setFilter` cannot be called inside `map`.",
+   "Union types cannot be used with `useState`.",
+   "`f` must be converted with `Number(f)` first."
+  ],
+  "ex": "타입 없는 배열 리터럴은 `string[]`로 넓혀져요. 그래서 f가 string이라 좁은 유니온 state에 못 넣어요. 배열에도 같은 유니온 타입을 붙여야 해요(샘플 Q1 \"type FILTERS to match\").",
+  "refs": [
+   {
+    "label": "Test 4 Practice · Question 1",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/sample-test-questions/test-4-programming.md"
+   }
+  ]
+ },
+ {
+  "week": 8,
+  "topic": "Optional and null",
+  "level": 2,
+  "q": "In the Plant Shop answer, why is the state `useState<Plant[]>((RESPONSE.documents ?? []).map(toPlant))` and not `useState(RESPONSE.documents.map(toPlant))`?",
+  "opts": [
+   "`documents` is optional: an empty collection comes back as `{}`, so `documents` can be undefined and `.map` would crash.",
+   "`useState` cannot take a function call.",
+   "`map` returns a string, so it must be wrapped.",
+   "`??` converts the documents to plain objects."
+  ],
+  "ex": "빈 컬렉션은 `{}`로 와서 documents가 없어요. `?? []`가 없으면 EMPTY_RESPONSE에서 크래시하고, 편집기도 'possibly undefined' 물결선을 보여 줘요.",
+  "refs": [
+   {
+    "label": "Test 4 Practice · Question 2",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/sample-test-questions/test-4-programming.md"
+   },
+   {
+    "label": "Week 10.1 Notes · Step 1",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-10.1-notes.md#step-1---add-books-and-see-them"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Routes",
+  "level": 2,
+  "q": "Which address shows `src/app/(tabs)/products/[id].tsx` for the product with id `2`?",
+  "opts": [
+   "/products/2",
+   "/(tabs)/products/2",
+   "/tabs/products/2",
+   "/products?id=2"
+  ],
+  "ex": "괄호 폴더 (tabs)는 route group이라 주소에서 빠져요. [id] 자리에 값 2가 들어가요.",
+  "refs": [
+   {
+    "label": "Week 9.1 Notes",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-09.1-notes.md"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Route params",
+  "level": 3,
+  "q": "The data uses number ids (`{ id: 2 }`). The details screen does `PRODUCTS.find((p) => p.id === id)` with `id` from `useLocalSearchParams`, and always shows 'No product'. Why?",
+  "opts": [
+   "A value from the address is always a string, so `2 === \"2\"` is false.",
+   "`useLocalSearchParams` only works inside (tabs).",
+   "`find` stops after the first item.",
+   "The file must be named `[productId].tsx`."
+  ],
+  "ex": "주소창 값은 언제나 문자열. === 는 타입까지 비교해서 2와 \"2\"는 달라요. 그래서 노트는 문자열 id를 써요.",
+  "refs": [
+   {
+    "label": "Week 9.1 Notes · A Dynamic Route",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-09.1-notes.md"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Link",
+  "level": 2,
+  "q": "What does `asChild` do in `<Link href={`/products/${item.id}`} asChild><Pressable style={styles.card}>...</Pressable></Link>`?",
+  "opts": [
+   "Link hands the press to its child, so the whole styled card becomes the link.",
+   "It makes the details screen a child route.",
+   "It passes item.id to the Pressable.",
+   "It opens the link in a new browser tab."
+  ],
+  "ex": "asChild가 없으면 Link가 자기 글자 링크를 그려서 카드 스타일이 깨져요. asChild면 자식 Pressable이 링크가 돼요.",
+  "refs": [
+   {
+    "label": "Week 9.1 Notes · A Dynamic Route",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-09.1-notes.md"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "router",
+  "level": 2,
+  "q": "After signing in, the app should show the list and Back should NOT return to the sign-in screen. Which call fits?",
+  "opts": [
+   "router.replace(\"/\")",
+   "router.push(\"/\")",
+   "router.back()",
+   "router.canGoBack()"
+  ],
+  "ex": "push는 화면을 쌓아서 Back이 로그인으로 가요. replace는 지금 화면을 바꿔치기해요. canGoBack은 확인용.",
+  "refs": [
+   {
+    "label": "Week 9.1 Notes · Navigate from Code",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-09.1-notes.md"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "router",
+  "level": 3,
+  "q": "Which Button navigates to About only when it is tapped?",
+  "opts": [
+   "<Button title=\"About\" onPress={() => router.push(\"/about\")} />",
+   "<Button title=\"About\" onPress={router.push(\"/about\")} />",
+   "<Button title=\"About\" href=\"/about\" />",
+   "<Button title=\"About\" onPress={router.push} />"
+  ],
+  "ex": "onPress에는 함수를 넘겨요. 괄호를 붙여 바로 부르면 그리는 순간 이동해요. Button에는 href가 없고, router.push만 넘기면 경로 인자가 없어요.",
+  "refs": [
+   {
+    "label": "Week 9.1 Notes · Navigate from Code",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-09.1-notes.md"
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "topic": "Titles",
+  "level": 2,
+  "q": "The details screen title depends on the product. Where do the Week 9 notes set it?",
+  "opts": [
+   "Inside the details screen: <Stack.Screen options={{ title: product.name }} />",
+   "In the root layout with product.name",
+   "With navigation.setOptions only",
+   "In app.json"
+  ],
+  "ex": "레이아웃은 어떤 상품인지 몰라요. 화면 안에 name 없는 Stack.Screen을 두면 그 화면의 옵션만 바꿔요.",
+  "refs": [
+   {
+    "label": "Week 9.1 Notes · Titles from Data",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-09.1-notes.md"
+   }
+  ]
+ },
+ {
+  "week": 10,
+  "topic": "Firestore unwrap",
+  "level": 2,
+  "q": "Firestore sends `\"pages\": { \"integerValue\": \"310\" }`. Which line gives `pages: number`?",
+  "opts": [
+   "pages: Number(fields.pages?.integerValue ?? 0)",
+   "pages: fields.pages",
+   "pages: fields.pages?.integerValue ?? 0",
+   "pages: fields.pages?.integerValue.length"
+  ],
+  "ex": "int64는 문자열로 와요. Number()로 바꿔야 하고, ?. 와 ?? 0 은 필드가 빠진 문서용 안전장치.",
+  "refs": [
+   {
+    "label": "Week 10.1 Notes · Step 2",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-10.1-notes.md#step-2---fetch-and-unwrap-the-books"
+   }
+  ]
+ },
+ {
+  "week": 10,
+  "topic": "Firestore unwrap",
+  "level": 2,
+  "q": "Where does `toBook` get a document's id?",
+  "opts": [
+   "From the end of the document's `name`: `doc.name.split(\"/\").pop()`",
+   "From `fields.id.stringValue`",
+   "From `doc.createTime`",
+   "Firestore documents have no id"
+  ],
+  "ex": "id는 필드가 아니라 name 경로의 마지막 조각이에요. 문서의 name(경로)과 필드 name(이름)을 헷갈리지 않기.",
+  "refs": [
+   {
+    "label": "Week 10.1 Notes · Step 1",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-10.1-notes.md#step-1---add-books-and-see-them"
+   }
+  ]
+ },
+ {
+  "week": 10,
+  "topic": "REST CRUD",
+  "level": 2,
+  "q": "Which request deletes the book with id abc123 once security rules require sign-in?",
+  "opts": [
+   "DELETE to ${FIRESTORE_URL}/books/abc123 with headers { Authorization: `Bearer ${idToken}` }",
+   "DELETE to ${FIRESTORE_URL}/books with body { id: \"abc123\" }",
+   "POST to ${FIRESTORE_URL}/books/abc123 with { delete: true }",
+   "DELETE to ${AUTH_URL}:delete?key=${API_KEY}"
+  ],
+  "ex": "삭제는 문서 URL에 DELETE, body 없음, 토큰은 Authorization 헤더. 컬렉션 URL이나 Auth 서버가 아니에요.",
+  "refs": [
+   {
+    "label": "Week 10.1 Notes · Delete a Book",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-10.1-notes.md#step-2---delete-a-book"
+   }
+  ]
+ },
+ {
+  "week": 10,
+  "topic": "REST CRUD",
+  "level": 3,
+  "q": "Which body adds a recipe titled Pancakes that takes 20 minutes (minutes is int64)?",
+  "opts": [
+   "JSON.stringify({ fields: { title: { stringValue: \"Pancakes\" }, minutes: { integerValue: \"20\" } } })",
+   "JSON.stringify({ title: \"Pancakes\", minutes: 20 })",
+   "JSON.stringify({ fields: { title: \"Pancakes\", minutes: 20 } })",
+   "JSON.stringify({ fields: { title: { stringValue: \"Pancakes\" }, minutes: { integerValue: 20 } } })"
+  ],
+  "ex": "보낼 때도 받을 때처럼 fields 안에 타입으로 감싸고, 정수는 문자열로 보내요(toFields의 String(book.pages)).",
+  "refs": [
+   {
+    "label": "Week 10.1 Notes · Add a Book",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-10.1-notes.md#step-1---add-a-book"
+   }
+  ]
+ },
+ {
+  "week": 10,
+  "topic": "Auth",
+  "level": 2,
+  "q": "Which request signs in an existing user?",
+  "opts": [
+   "POST to ${AUTH_URL}:signInWithPassword?key=${API_KEY} with { email, password, returnSecureToken: true }",
+   "POST to ${AUTH_URL}:signUp?key=${API_KEY}",
+   "GET to ${FIRESTORE_URL}/users",
+   "POST to ${AUTH_URL}/signIn with Bearer ${API_KEY}"
+  ],
+  "ex": "로그인과 가입은 같은 body의 POST이고 URL 끝만 달라요. ?key= 필수, returnSecureToken: true여야 ID 토큰이 와요.",
+  "refs": [
+   {
+    "label": "Week 10.1 Notes · Sign Up and Sign In Requests",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-10.1-notes.md#step-1---sign-up-and-sign-in-requests"
+   }
+  ]
+ },
+ {
+  "week": 10,
+  "topic": "Security rules",
+  "level": 3,
+  "q": "Rules say `allow read: if true; allow write: if request.auth != null;`. An addBook request is sent without the Authorization header. What happens?",
+  "opts": [
+   "Firestore answers 403, res.ok is false, addBook throws, and the screen shows its error message.",
+   "The book is saved because the API key is in the URL.",
+   "fetch rejects, so only .catch runs and res is never seen.",
+   "Firestore answers 404 because the collection is hidden."
+  ],
+  "ex": "토큰이 없으면 request.auth == null이라 403. fetch는 HTTP 에러로 reject하지 않으니 res.ok를 확인해서 throw해요. API 키는 데이터를 지키지 않아요. 규칙이 지켜요.",
+  "refs": [
+   {
+    "label": "Week 10.1 Notes · Only Signed-In Users Can Write",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-10.1-notes.md#step-3---only-signed-in-users-can-write"
+   }
+  ]
+ },
+ {
+  "week": 10,
+  "topic": "Protected screens",
+  "level": 3,
+  "q": "The root layout reads `userAtom` and wraps screens in `Stack.Protected guard={user !== null}` and `guard={user === null}`. The sign-in screen calls `setUser(...)` and nothing else. What happens?",
+  "opts": [
+   "The layout re-renders, the guards flip, and the app moves to the list by itself.",
+   "Nothing until router.push(\"/\") is called.",
+   "The app reloads and signs out.",
+   "Both screens show at once."
+  ],
+  "ex": "레이아웃이 atom을 읽으니까 값이 바뀌면 다시 그려지고 guard가 바뀌어서 자동으로 이동해요.",
+  "refs": [
+   {
+    "label": "Week 10.1 Notes · Protect the Screens",
+    "href": "https://github.com/nick-romanidis/web530-2267-nsa/blob/main/lectures/week-10.1-notes.md#step-3---protect-the-screens"
+   }
+  ]
  }
 ]

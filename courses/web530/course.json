@@ -57,9 +57,57 @@
         6,
         7
       ]
+    },
+    {
+      "id": "test4",
+      "title": "Test 4",
+      "weeks": [
+        8,
+        9,
+        10
+      ]
     }
   ],
   "mock_exams": [
+    {
+      "title": "Mock Test 4 (Week 8~10, 공지 형식 80분)",
+      "file": "exam-prep/mock-exams/test4-mock-week8-10.md",
+      "answers": "exam-prep/mock-exams/test4-mock-week8-10-answers.md",
+      "weeks": [
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "title": "Test 4 교수님 샘플 프로그래밍 문제 (Week 8~10)",
+      "file": "materials/sample-tests/test-4-programming.md",
+      "answers": "exam-prep/mock-exams/test4-practice-answers.md",
+      "weeks": [
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "title": "Test 4 변형 연습 6문항 (샘플과 같은 형식)",
+      "file": "exam-prep/mock-exams/test4-practice-variants.md",
+      "answers": "exam-prep/mock-exams/test4-practice-variants-answers.md",
+      "weeks": [
+        8,
+        10
+      ]
+    },
+    {
+      "title": "Test 4 추가 코딩 연습 (Expo Router 파일, Jotai, Firestore 빈칸)",
+      "file": "exam-prep/mock-exams/test4-extra-coding-drills.md",
+      "answers": "exam-prep/mock-exams/test4-extra-coding-drills-answers.md",
+      "weeks": [
+        8,
+        9,
+        10
+      ]
+    },
     {
       "title": "Mock Test 3 (Week 5~7)",
       "file": "exam-prep/mock-exams/test3-mock-week5-7.md",

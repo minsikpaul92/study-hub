@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test 4 추가 코딩 연습 (Expo Router 파일, Jotai, Firestore 빈칸) 정답과 해설 · WEB530</title><meta name="description" content="Test 4 추가 코딩 연습 (Expo Router 파일, Jotai, Firestore 빈칸) 정답과 해설 · WEB530">
+<script>(function(){var t='dark';try{t=localStorage.getItem('studyhub-theme')||'dark';}catch(e){}document.documentElement.dataset.theme=t;})();</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../assets/site.css?v=eafba866">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head><body>
+<header class="topbar"><div class="in">
+<a class="brand" href="../../index.html">study<span>-hub</span></a>
+<nav class="crumbs"><span>/</span><a href="../../c/web530/index.html">WEB530</a><span>/</span><span>Test 4 추가 코딩 연습 (Expo Router 파일, Jotai, Firestore 빈칸) 정답과 해설</span></nav><div class="spacer"></div><button class="iconbtn toc-toggle" id="toc-toggle" aria-label="목차">☰ 목차</button>
+<button class="iconbtn" id="theme" aria-label="테마 바꾸기">🌙<span class="t"> 다크</span></button>
+</div></header>
+<div class="doc"><nav class="toc" aria-label="목차"><div class="t">목차</div><ol><li class="l2"><a href="#short-coding-연습-정답">Short Coding 연습 정답</a></li><li class="l3"><a href="#sc1-typed-habit-tracker-5점">SC1. Typed Habit Tracker (5점)</a></li><li class="l3"><a href="#sc2-typed-api-data-with-a-status-5점">SC2. Typed API Data with a Status (5점)</a></li><li class="l3"><a href="#sc3-recipe-box-with-expo-router-6점">SC3. Recipe Box with Expo Router (6점)</a></li><li class="l3"><a href="#sc4-favourites-shared-across-tabs-5점">SC4. Favourites Shared Across Tabs (5점)</a></li><li class="l3"><a href="#sc5-unwrap-firestore-documents-6점">SC5. Unwrap Firestore Documents (6점)</a></li><li class="l3"><a href="#sc6-firestore-writes-and-sign-in-빈칸-6점-빈칸당-05점">SC6. Firestore Writes and Sign-In 빈칸 (6점, 빈칸당 0.5점)</a></li><li class="l3"><a href="#sc7-fix-the-bugs-weeks-2-to-6-4점">SC7. Fix the Bugs, Weeks 2 to 6 (4점)</a></li></ol></nav>
+<article class="md"><h1 id="web530-test-4-추가-코딩-연습-정답과-해설">WEB530 Test 4 추가 코딩 연습 정답과 해설 <a class="anchor" aria-label="링크" href="#web530-test-4-추가-코딩-연습-정답과-해설">#</a></h1>
+<blockquote>
+<p>문제: <code>test4-extra-coding-drills.md</code>. 모범답안은 TypeScript 검사기(<code>tsc --strict</code>)로 에러 0개 확인.</p>
+</blockquote>
+<h2 id="short-coding-연습-정답">Short Coding 연습 정답 <a class="anchor" aria-label="링크" href="#short-coding-연습-정답">#</a></h2>
+<blockquote>
+<p>채점은 &quot;코드가 똑같은가&quot;가 아니라 **&quot;설명된 행동이 되는가&quot;**예요. 아래 답은 하나의 정답일 뿐이에요.</p>
+</blockquote>
+<h3 id="sc1-typed-habit-tracker-5점">SC1. Typed Habit Tracker (5점) <a class="anchor" aria-label="링크" href="#sc1-typed-habit-tracker-5점">#</a></h3>
+<p><strong>✅ 모범답안</strong> (바뀐 부분만. 나머지와 styles는 starter 그대로)</p>
+<pre class="hl"><code class="language-tsx"><span class="kd">interface</span><span class="w"> </span><span class="nx">HabitCardProps</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">done</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">streak?</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">onPress</span><span class="o">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="ow">void</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">HabitCard</span><span class="p">({</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">done</span><span class="p">,</span><span class="w"> </span><span class="nx">streak</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">onPress</span><span class="w"> </span><span class="p">}</span><span class="o">:</span><span class="w"> </span><span class="nx">HabitCardProps</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">Pressable</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{[</span><span class="nx">styles</span><span class="p">.</span><span class="nx">card</span><span class="p">,</span><span class="w"> </span><span class="nx">done</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">styles</span><span class="p">.</span><span class="nx">done</span><span class="p">]}</span><span class="w"> </span><span class="na">onPress</span><span class="o">=</span><span class="p">{</span><span class="nx">onPress</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">name</span><span class="p">}&gt;{</span><span class="nx">name</span><span class="p">}&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">streak</span><span class="p">}&gt;{</span><span class="nx">streak</span><span class="p">}</span><span class="w"> </span><span class="nx">day</span><span class="w"> </span><span class="nx">streak</span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">Pressable</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">MyApp</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">text</span><span class="p">,</span><span class="w"> </span><span class="nx">setText</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s2">""</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">habits</span><span class="p">,</span><span class="w"> </span><span class="nx">setHabits</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">&lt;</span><span class="nt">string</span><span class="err">[]</span><span class="p">&gt;([]);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">lastDone</span><span class="p">,</span><span class="w"> </span><span class="nx">setLastDone</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">&lt;</span><span class="nt">string</span><span class="w"> </span><span class="err">|</span><span class="w"> </span><span class="na">null</span><span class="p">&gt;(</span><span class="kc">null</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">handleChange</span><span class="p">(</span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">setText</span><span class="p">(</span><span class="nx">value</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">addHabit</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">text</span><span class="p">.</span><span class="nx">trim</span><span class="p">()</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">""</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">setHabits</span><span class="p">((</span><span class="nx">prev</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">[...</span><span class="nx">prev</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="p">.</span><span class="nx">trim</span><span class="p">()]);</span>
+<span class="w">    </span><span class="nx">setText</span><span class="p">(</span><span class="s2">""</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">container</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">title</span><span class="p">}&gt;</span><span class="nx">Habits</span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">TextInput</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">input</span><span class="p">}</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">text</span><span class="p">}</span><span class="w"> </span><span class="na">onChangeText</span><span class="o">=</span><span class="p">{</span><span class="nx">handleChange</span><span class="p">}</span><span class="w"> </span><span class="na">placeholder</span><span class="o">=</span><span class="s">"New habit"</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Button</span><span class="w"> </span><span class="na">title</span><span class="o">=</span><span class="s">"Add"</span><span class="w"> </span><span class="na">onPress</span><span class="o">=</span><span class="p">{</span><span class="nx">addHabit</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">habits</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">habit</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">HabitCard</span>
+<span class="w">          </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">habit</span><span class="p">}</span>
+<span class="w">          </span><span class="na">name</span><span class="o">=</span><span class="p">{</span><span class="nx">habit</span><span class="p">}</span>
+<span class="w">          </span><span class="na">done</span><span class="o">=</span><span class="p">{</span><span class="nx">habit</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">lastDone</span><span class="p">}</span>
+<span class="w">          </span><span class="na">onPress</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setLastDone</span><span class="p">(</span><span class="nx">habit</span><span class="p">)}</span>
+<span class="w">        </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">))}</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">message</span><span class="p">}&gt;{</span><span class="nx">lastDone</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="sb">`Done today: </span><span class="si">${</span><span class="nx">lastDone</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"Tap a habit when you finish it"</span><span class="p">}&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p><strong>채점 기준</strong></p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>점수</th>
+<th>확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Typed props</td>
+<td>2</td>
+<td>interface 이름 <code>HabitCardProps</code>, <code>streak?</code> 선택, <code>onPress: () =&gt; void</code> 포함(1). 매개변수에 <code>: HabitCardProps</code>, <code>streak = 0</code> 기본값(1)</td>
+</tr>
+<tr>
+<td>Typed state, handlers</td>
+<td>2</td>
+<td><code>useState&lt;string[]&gt;([])</code>, <code>useState&lt;string | null&gt;(null)</code>(1). <code>value: string</code>, <code>addHabit(): void</code>(1)</td>
+</tr>
+<tr>
+<td>Wire the buttons</td>
+<td>1</td>
+<td><code>onPress={addHabit}</code> (괄호 없이!), 카드에 <code>onPress={() =&gt; setLastDone(habit)}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>해설</strong></p>
+<ul>
+<li><code>onPress={addHabit}</code>은 함수를 <strong>넘기는</strong> 것, <code>onPress={addHabit()}</code>은 지금 <strong>실행</strong>하는 것. 인자가 없으면 이름만, 인자가 있으면 화살표 함수.</li>
+<li><code>onPress: () =&gt; void</code>는 &quot;아무것도 안 받고 아무것도 안 돌려주는 함수&quot;라는 타입이에요. 카드가 부모에게 &quot;눌렸어요&quot;만 알려 주고, <strong>무엇을 할지는 부모가</strong> 정해요(Week 1 props, Week 2 state 끌어올리기).</li>
+<li>흔한 실수: interface에 <code>onPress</code>를 안 넣고 매개변수에서만 구조분해하면 <code>Property 'onPress' does not exist on type 'HabitCardProps'</code> 물결선이 남아요.</li>
+<li>어디에 나와 있나: W8 &quot;Typed Props&quot;, &quot;Typed State and Events&quot; (Finished Code와 거의 같은 구조)</li>
+</ul>
+<h3 id="sc2-typed-api-data-with-a-status-5점">SC2. Typed API Data with a Status (5점) <a class="anchor" aria-label="링크" href="#sc2-typed-api-data-with-a-status-5점">#</a></h3>
+<p><strong>✅ 모범답안</strong></p>
+<pre class="hl"><code class="language-tsx"><span class="kd">interface</span><span class="w"> </span><span class="nx">Album</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kr">type</span><span class="w"> </span><span class="nx">Status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"loading"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s2">"ready"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s2">"error"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">MyApp</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">albums</span><span class="p">,</span><span class="w"> </span><span class="nx">setAlbums</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">&lt;</span><span class="nt">Album</span><span class="err">[]</span><span class="p">&gt;([]);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">status</span><span class="p">,</span><span class="w"> </span><span class="nx">setStatus</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">&lt;</span><span class="nt">Status</span><span class="p">&gt;(</span><span class="s2">"loading"</span><span class="p">);</span>
+
+<span class="w">  </span><span class="nx">useEffect</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">URL</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">then</span><span class="p">((</span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">res</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="sb">`HTTP </span><span class="si">${</span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">      </span><span class="p">})</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">then</span><span class="p">((</span><span class="nx">json</span><span class="o">:</span><span class="w"> </span><span class="kt">Album</span><span class="p">[])</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">setAlbums</span><span class="p">(</span><span class="nx">json</span><span class="p">);</span>
+<span class="w">        </span><span class="nx">setStatus</span><span class="p">(</span><span class="s2">"ready"</span><span class="p">);</span>
+<span class="w">      </span><span class="p">})</span>
+<span class="w">      </span><span class="p">.</span><span class="k">catch</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setStatus</span><span class="p">(</span><span class="s2">"error"</span><span class="p">));</span>
+<span class="w">  </span><span class="p">},</span><span class="w"> </span><span class="p">[]);</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"loading"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">center</span><span class="p">}&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">ActivityIndicator</span><span class="w"> </span><span class="na">size</span><span class="o">=</span><span class="s">"large"</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"error"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">center</span><span class="p">}&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">error</span><span class="p">}&gt;</span><span class="nx">Could</span><span class="w"> </span><span class="nx">not</span><span class="w"> </span><span class="nx">load</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="nx">albums</span><span class="p">.&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">container</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">FlatList</span>
+<span class="w">        </span><span class="na">data</span><span class="o">=</span><span class="p">{</span><span class="nx">albums</span><span class="p">}</span>
+<span class="w">        </span><span class="na">keyExtractor</span><span class="o">=</span><span class="p">{(</span><span class="nx">item</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">id</span><span class="p">.</span><span class="nx">toString</span><span class="p">()}</span>
+<span class="w">        </span><span class="na">renderItem</span><span class="o">=</span><span class="p">{({</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="p">}</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">item</span><span class="o">:</span><span class="w"> </span><span class="kt">Album</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">row</span><span class="p">}&gt;</span>
+<span class="w">            </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">title</span><span class="p">}&gt;{</span><span class="nx">item</span><span class="p">.</span><span class="nx">title</span><span class="p">}&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">)}</span>
+<span class="w">      </span><span class="p">/&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p><strong>채점 기준</strong></p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>점수</th>
+<th>확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Describe the data</td>
+<td>2</td>
+<td><code>interface Album</code> (쓰는 필드만, <code>id: number</code>)(1). state, <code>json: Album[]</code>, renderItem <code>{ item: Album }</code> 세 곳 모두(1)</td>
+</tr>
+<tr>
+<td>Three states</td>
+<td>2</td>
+<td><code>type Status</code> 유니온 + <code>useState&lt;Status&gt;(&quot;loading&quot;)</code>(1). <code>if (!res.ok) throw</code>, <code>.catch</code> → <code>&quot;error&quot;</code>, 에러 화면(1)</td>
+</tr>
+<tr>
+<td>Keys</td>
+<td>1</td>
+<td><code>keyExtractor={(item) =&gt; item.id.toString()}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>해설</strong></p>
+<ul>
+<li><code>.finally(() =&gt; setLoading(false))</code>를 지웠어요. 이제 &quot;끝났다&quot;는 <code>&quot;ready&quot;</code> 또는 <code>&quot;error&quot;</code>로 표시되니까 따로 필요 없어요.</li>
+<li><code>userId=1</code>이라 <code>albumId</code>나 <code>userId</code>는 화면에서 안 쓰니까 interface에 안 넣어도 돼요. &quot;Only the fields this screen uses.&quot;</li>
+<li>흔한 실수: <code>res.ok</code> 확인을 빼면 404 본문 <code>{}</code>가 파싱돼서 <strong>빈 목록</strong>이 나와요. 에러 화면이 안 떠요.</li>
+<li>어디에 나와 있나: W8 &quot;Example: Typed API Data&quot; Finished Code, W5 &quot;Fetching List Data &gt; Handle Errors&quot;</li>
+</ul>
+<h3 id="sc3-recipe-box-with-expo-router-6점">SC3. Recipe Box with Expo Router (6점) <a class="anchor" aria-label="링크" href="#sc3-recipe-box-with-expo-router-6점">#</a></h3>
+<p><strong>✅ Part A</strong> <code>src/app/(tabs)/recipes/index.tsx</code> (바뀐 부분)</p>
+<pre class="hl"><code class="language-tsx"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">FlatList</span><span class="p">,</span><span class="w"> </span><span class="nx">Pressable</span><span class="p">,</span><span class="w"> </span><span class="nx">StyleSheet</span><span class="p">,</span><span class="w"> </span><span class="nx">Text</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"react-native"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Link</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"expo-router"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">RECIPES</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"@/data/recipes"</span><span class="p">;</span>
+
+<span class="c1">// ...</span>
+<span class="nx">renderItem</span><span class="o">=</span><span class="p">{({</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="p">&lt;</span><span class="nt">Link</span><span class="w"> </span><span class="na">href</span><span class="o">=</span><span class="p">{</span><span class="sb">`/recipes/</span><span class="si">${</span><span class="nx">item</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="sb">`</span><span class="p">}</span><span class="w"> </span><span class="na">asChild</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">Pressable</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">card</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">name</span><span class="p">}&gt;{</span><span class="nx">item</span><span class="p">.</span><span class="nx">name</span><span class="p">}&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">minutes</span><span class="p">}&gt;{</span><span class="nx">item</span><span class="p">.</span><span class="nx">minutes</span><span class="p">}</span><span class="w"> </span><span class="nx">min</span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">Pressable</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">&lt;/</span><span class="nt">Link</span><span class="p">&gt;</span>
+<span class="p">)}</span>
+</code></pre>
+<p><strong>✅ Part B, C</strong> <code>src/app/(tabs)/recipes/[id].tsx</code> (SC4의 즐겨찾기 버튼이 들어가기 전 버전)</p>
+<pre class="hl"><code class="language-tsx"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">StyleSheet</span><span class="p">,</span><span class="w"> </span><span class="nx">Text</span><span class="p">,</span><span class="w"> </span><span class="nx">View</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"react-native"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Stack</span><span class="p">,</span><span class="w"> </span><span class="nx">useLocalSearchParams</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"expo-router"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">RECIPES</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"@/data/recipes"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">RecipeScreen</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useLocalSearchParams</span><span class="o">&lt;</span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">}</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">recipe</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">RECIPES</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">r</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">id</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">recipe</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">container</span><span class="p">}&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">error</span><span class="p">}&gt;</span><span class="nx">No</span><span class="w"> </span><span class="nx">recipe</span><span class="w"> </span><span class="kd">with</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="p">{</span><span class="nx">id</span><span class="p">}&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">container</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Stack</span><span class="p">.</span><span class="na">Screen</span><span class="w"> </span><span class="na">options</span><span class="o">=</span><span class="p">{{</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="kt">recipe.name</span><span class="w"> </span><span class="p">}}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">name</span><span class="p">}&gt;{</span><span class="nx">recipe</span><span class="p">.</span><span class="nx">name</span><span class="p">}&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">minutes</span><span class="p">}&gt;{</span><span class="nx">recipe</span><span class="p">.</span><span class="nx">minutes</span><span class="p">}</span><span class="w"> </span><span class="nx">minutes</span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">recipe</span><span class="p">.</span><span class="nx">steps</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">step</span><span class="p">,</span><span class="w"> </span><span class="nx">index</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">index</span><span class="p">}</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">step</span><span class="p">}&gt;</span>
+<span class="w">          </span><span class="p">{</span><span class="nx">index</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">}.</span><span class="w"> </span><span class="p">{</span><span class="nx">step</span><span class="p">}</span>
+<span class="w">        </span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">))}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">styles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">StyleSheet</span><span class="p">.</span><span class="nx">create</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">container</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">flex</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="p">,</span><span class="w"> </span><span class="nx">padding</span><span class="o">:</span><span class="w"> </span><span class="kt">24</span><span class="p">,</span><span class="w"> </span><span class="nx">gap</span><span class="o">:</span><span class="w"> </span><span class="kt">8</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">24</span><span class="p">,</span><span class="w"> </span><span class="nx">fontWeight</span><span class="o">:</span><span class="w"> </span><span class="s2">"700"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">minutes</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="p">,</span><span class="w"> </span><span class="nx">color</span><span class="o">:</span><span class="w"> </span><span class="s2">"#8e8e93"</span><span class="p">,</span><span class="w"> </span><span class="nx">marginBottom</span><span class="o">:</span><span class="w"> </span><span class="kt">8</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">step</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">18</span><span class="p">,</span><span class="w"> </span><span class="nx">color</span><span class="o">:</span><span class="w"> </span><span class="s2">"#ff3b30"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">});</span>
+</code></pre>
+<p><strong>✅ Part D</strong> <code>src/app/index.tsx</code> (새 파일)</p>
+<pre class="hl"><code class="language-tsx"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Redirect</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"expo-router"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">Index</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">Redirect</span><span class="w"> </span><span class="na">href</span><span class="o">=</span><span class="s">"/recipes"</span><span class="w"> </span><span class="p">/&gt;;</span>
+<span class="p">}</span>
+</code></pre>
+<p>한 문장: <code>recipes/index.tsx</code>는 <strong><code>recipes</code> 폴더의</strong> 기본 화면이라 주소가 <code>/recipes</code>예요. 괄호 폴더 <code>(tabs)</code>만 주소에서 빠지고 <code>recipes</code>는 빠지지 않으니까, <code>/</code>에는 아무 화면도 없어요.</p>
+<p><strong>채점 기준</strong></p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>점수</th>
+<th>확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1</td>
+<td><code>Link</code> import, 템플릿 문자열 <code>`/recipes/${item.id}`</code>, <code>asChild</code>로 Pressable 감싸기</td>
+</tr>
+<tr>
+<td>B</td>
+<td>2</td>
+<td><code>useLocalSearchParams&lt;{ id: string }&gt;()</code> + <code>find</code>(1). 없는 id 처리 + 단계 번호 목록(1)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>1</td>
+<td>화면 안의 <code>&lt;Stack.Screen options={{ title: recipe.name }} /&gt;</code> (if 문 <strong>뒤</strong>, recipe가 있을 때)</td>
+</tr>
+<tr>
+<td>D</td>
+<td>2</td>
+<td><code>Redirect href=&quot;/recipes&quot;</code>(1). 이유 문장(1)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>해설</strong></p>
+<ul>
+<li><code>Stack.Screen</code>을 <code>if (!recipe)</code> 앞에 두면 <code>recipe.name</code>에서 타입 에러(<code>recipe</code> is possibly undefined). 그래서 찾은 다음에 둬요.</li>
+<li>단계 목록은 짧고 고정이라 <code>map</code> + <code>key={index}</code>로 충분해요. 행이 많은 목록이면 FlatList(Week 5).</li>
+<li><code>Redirect</code>는 그려지자마자 <code>router.replace</code>처럼 화면을 바꿔요.</li>
+<li>어디에 나와 있나: W9 &quot;Example: Product Shop&quot; Step 1, 2, 4 (Finished Code의 <code>products/[id].tsx</code>, <code>src/app/index.tsx</code>), Lab 7</li>
+</ul>
+<h3 id="sc4-favourites-shared-across-tabs-5점">SC4. Favourites Shared Across Tabs (5점) <a class="anchor" aria-label="링크" href="#sc4-favourites-shared-across-tabs-5점">#</a></h3>
+<p><strong>✅ Part A</strong> <code>src/store/favourites.ts</code></p>
+<pre class="hl"><code class="language-ts"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">atom</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"jotai"</span><span class="p">;</span>
+
+<span class="c1">// The ids of the favourite recipes.</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">favouritesAtom</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">atom</span><span class="p">&lt;</span><span class="nt">string</span><span class="err">[]</span><span class="p">&gt;([]);</span>
+</code></pre>
+<p><strong>✅ Part B</strong> <code>src/app/(tabs)/recipes/[id].tsx</code>에 추가</p>
+<pre class="hl"><code class="language-tsx"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Button</span><span class="p">,</span><span class="w"> </span><span class="nx">StyleSheet</span><span class="p">,</span><span class="w"> </span><span class="nx">Text</span><span class="p">,</span><span class="w"> </span><span class="nx">View</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"react-native"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useAtom</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"jotai"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">favouritesAtom</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"@/store/favourites"</span><span class="p">;</span>
+
+<span class="c1">// RecipeScreen 안, recipe를 찾은 줄 아래</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">favourites</span><span class="p">,</span><span class="w"> </span><span class="nx">setFavourites</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useAtom</span><span class="p">(</span><span class="nx">favouritesAtom</span><span class="p">);</span>
+
+<span class="c1">// if (!recipe) { ... } 뒤</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">isFavourite</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">favourites</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">recipe</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">toggleFavourite</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">isFavourite</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">setFavourites</span><span class="p">((</span><span class="nx">prev</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">prev</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">f</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">f</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">id</span><span class="p">));</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">setFavourites</span><span class="p">((</span><span class="nx">prev</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">[...</span><span class="nx">prev</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">]);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 단계 목록 아래</span>
+<span class="p">&lt;</span><span class="nt">Button</span>
+<span class="w">  </span><span class="na">title</span><span class="o">=</span><span class="p">{</span><span class="nx">isFavourite</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"Remove from Favourites"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"Save to Favourites"</span><span class="p">}</span>
+<span class="w">  </span><span class="na">onPress</span><span class="o">=</span><span class="p">{</span><span class="nx">toggleFavourite</span><span class="p">}</span>
+<span class="p">/&gt;</span>
+</code></pre>
+<p><strong>✅ Part C</strong> <code>src/app/(tabs)/favourites.tsx</code></p>
+<pre class="hl"><code class="language-tsx"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Button</span><span class="p">,</span><span class="w"> </span><span class="nx">FlatList</span><span class="p">,</span><span class="w"> </span><span class="nx">StyleSheet</span><span class="p">,</span><span class="w"> </span><span class="nx">Text</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"react-native"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useAtom</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"jotai"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">RECIPES</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"@/data/recipes"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">favouritesAtom</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"@/store/favourites"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">FavouritesScreen</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">favourites</span><span class="p">,</span><span class="w"> </span><span class="nx">setFavourites</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useAtom</span><span class="p">(</span><span class="nx">favouritesAtom</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">RECIPES</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">r</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">favourites</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">r</span><span class="p">.</span><span class="nx">id</span><span class="p">));</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">FlatList</span>
+<span class="w">      </span><span class="na">contentContainerStyle</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">list</span><span class="p">}</span>
+<span class="w">      </span><span class="na">data</span><span class="o">=</span><span class="p">{</span><span class="nx">items</span><span class="p">}</span>
+<span class="w">      </span><span class="na">keyExtractor</span><span class="o">=</span><span class="p">{(</span><span class="nx">item</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">id</span><span class="p">}</span>
+<span class="w">      </span><span class="na">renderItem</span><span class="o">=</span><span class="p">{({</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">row</span><span class="p">}&gt;{</span><span class="nx">item</span><span class="p">.</span><span class="nx">name</span><span class="p">}&lt;/</span><span class="nt">Text</span><span class="p">&gt;}</span>
+<span class="w">      </span><span class="na">ListEmptyComponent</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">empty</span><span class="p">}&gt;</span><span class="nx">No</span><span class="w"> </span><span class="nx">favourites</span><span class="w"> </span><span class="nx">yet</span><span class="p">.&lt;/</span><span class="nt">Text</span><span class="p">&gt;}</span>
+<span class="w">      </span><span class="na">ListFooterComponent</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">Button</span><span class="w"> </span><span class="na">title</span><span class="o">=</span><span class="s">"Clear"</span><span class="w"> </span><span class="na">onPress</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setFavourites</span><span class="p">([])}</span><span class="w"> </span><span class="p">/&gt;}</span>
+<span class="w">    </span><span class="p">/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">styles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">StyleSheet</span><span class="p">.</span><span class="nx">create</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">list</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">padding</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">row</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="kt">16</span><span class="p">,</span><span class="w"> </span><span class="nx">paddingVertical</span><span class="o">:</span><span class="w"> </span><span class="kt">12</span><span class="p">,</span><span class="w"> </span><span class="nx">borderBottomWidth</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="p">,</span><span class="w"> </span><span class="nx">borderColor</span><span class="o">:</span><span class="w"> </span><span class="s2">"#ddd"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">empty</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">textAlign</span><span class="o">:</span><span class="w"> </span><span class="s2">"center"</span><span class="p">,</span><span class="w"> </span><span class="nx">color</span><span class="o">:</span><span class="w"> </span><span class="s2">"#8e8e93"</span><span class="p">,</span><span class="w"> </span><span class="nx">marginVertical</span><span class="o">:</span><span class="w"> </span><span class="kt">24</span><span class="w"> </span><span class="p">},</span>
+<span class="p">});</span>
+</code></pre>
+<p><strong>✅ Part D</strong> <code>src/app/(tabs)/_layout.tsx</code></p>
+<pre class="hl"><code class="language-tsx"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useAtomValue</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"jotai"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">favouritesAtom</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"@/store/favourites"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">TabsLayout</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">favourites</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useAtomValue</span><span class="p">(</span><span class="nx">favouritesAtom</span><span class="p">);</span>
+<span class="w">  </span><span class="c1">// ...</span>
+<span class="w">  </span><span class="p">&lt;</span><span class="nt">Tabs</span><span class="p">.</span><span class="na">Screen</span>
+<span class="w">    </span><span class="na">name</span><span class="o">=</span><span class="s">"favourites"</span>
+<span class="w">    </span><span class="na">options</span><span class="o">=</span><span class="p">{{</span>
+<span class="w">      </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"Favourites"</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">tabBarBadge</span><span class="o">:</span><span class="w"> </span><span class="kt">favourites.length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">favourites.length</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">undefined</span><span class="p">,</span>
+<span class="w">    </span><span class="p">}}</span>
+<span class="w">  </span><span class="p">/&gt;</span>
+</code></pre>
+<p><strong>채점 기준</strong></p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>점수</th>
+<th>확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1</td>
+<td><code>atom&lt;string[]&gt;([])</code>, export, <code>src/store/</code> (app 밖)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>2</td>
+<td><code>useAtom</code>(값과 setter 둘 다 필요)(1). 제목 조건 + 추가/삭제 모두 <strong>updater 형태</strong> <code>(prev) =&gt; ...</code>(1)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>1</td>
+<td>atom 읽어서 목록, ListEmptyComponent, <code>onPress={() =&gt; setFavourites([])}</code></td>
+</tr>
+<tr>
+<td>D</td>
+<td>1</td>
+<td>레이아웃에서 <code>useAtomValue</code>, <code>tabBarBadge</code>가 0이면 <code>undefined</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>해설: 어떤 훅을 고를까</strong> (Paul의 약점 정리)</p>
+<table>
+<thead>
+<tr>
+<th>필요한 것</th>
+<th>훅</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>값만 읽기</td>
+<td><code>useAtomValue(atom)</code></td>
+<td>탭 배지</td>
+</tr>
+<tr>
+<td>바꾸기만</td>
+<td><code>useSetAtom(atom)</code></td>
+<td>Week 9 &quot;Add to Cart&quot; 버튼</td>
+</tr>
+<tr>
+<td>둘 다</td>
+<td><code>const [v, setV] = useAtom(atom)</code></td>
+<td>즐겨찾기 토글, Clear</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>배지에 <code>0</code>을 넘기면 빨간 <code>0</code> 배지가 떠요. 그래서 <code>undefined</code>.</li>
+<li>흔한 실수: <code>favourites.push(id); setFavourites(favourites);</code> 같은 직접 변경. 같은 배열이라 Jotai가 &quot;안 바뀌었네&quot; 하고 화면을 안 바꿔요. 항상 새 배열.</li>
+<li>어디에 나와 있나: W9 &quot;Step 5 - A Cart Shared Across Tabs&quot; (cartAtom, useSetAtom, useAtom, tabBarBadge)</li>
+</ul>
+<h3 id="sc5-unwrap-firestore-documents-6점">SC5. Unwrap Firestore Documents (6점) <a class="anchor" aria-label="링크" href="#sc5-unwrap-firestore-documents-6점">#</a></h3>
+<p><strong>✅ 모범답안</strong> (SAMPLE, EMPTY, styles는 starter 그대로)</p>
+<pre class="hl"><code class="language-tsx"><span class="kd">interface</span><span class="w"> </span><span class="nx">Movie</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">year</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">watched</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">interface</span><span class="w"> </span><span class="nx">NewMovie</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">year</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">watched</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// What Firestore sends for one document.</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">FirestoreDocument</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">fields</span><span class="o">?:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">title</span><span class="o">?:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">stringValue</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="nx">year</span><span class="o">?:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">integerValue</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="nx">watched</span><span class="o">?:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">booleanValue</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">toMovie</span><span class="p">(</span><span class="nx">doc</span><span class="o">:</span><span class="w"> </span><span class="kt">FirestoreDocument</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Movie</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">doc</span><span class="p">.</span><span class="nx">fields</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="p">{};</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">doc.name.split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">).</span><span class="nx">pop</span><span class="p">()</span><span class="o">!</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="kt">fields.title?.stringValue</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s2">"Untitled"</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">year</span><span class="o">:</span><span class="w"> </span><span class="kt">Number</span><span class="p">(</span><span class="nx">fields</span><span class="p">.</span><span class="nx">year</span><span class="o">?</span><span class="p">.</span><span class="nx">integerValue</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">0</span><span class="p">),</span>
+<span class="w">    </span><span class="nx">watched</span><span class="o">:</span><span class="w"> </span><span class="kt">fields.watched?.booleanValue</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">toMovies</span><span class="p">(</span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">documents?</span><span class="o">:</span><span class="w"> </span><span class="kt">FirestoreDocument</span><span class="p">[]</span><span class="w"> </span><span class="p">})</span><span class="o">:</span><span class="w"> </span><span class="nx">Movie</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">docs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">documents</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">docs</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">toMovie</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">toFields</span><span class="p">(</span><span class="nx">movie</span><span class="o">:</span><span class="w"> </span><span class="kt">NewMovie</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">stringValue</span><span class="o">:</span><span class="w"> </span><span class="kt">movie.title</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nx">year</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">integerValue</span><span class="o">:</span><span class="w"> </span><span class="kt">String</span><span class="p">(</span><span class="nx">movie</span><span class="p">.</span><span class="nx">year</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nx">watched</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">booleanValue</span><span class="o">:</span><span class="w"> </span><span class="kt">movie.watched</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">fields</span><span class="o">:</span><span class="w"> </span><span class="kt">toFields</span><span class="p">({</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"Dune"</span><span class="p">,</span><span class="w"> </span><span class="nx">year</span><span class="o">:</span><span class="w"> </span><span class="kt">2021</span><span class="p">,</span><span class="w"> </span><span class="nx">watched</span><span class="o">:</span><span class="w"> </span><span class="kt">false</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">}));</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">MyApp</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">movies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">toMovies</span><span class="p">(</span><span class="nx">SAMPLE</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">container</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">heading</span><span class="p">}&gt;</span><span class="nx">Watch</span><span class="w"> </span><span class="nx">List</span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">FlatList</span>
+<span class="w">        </span><span class="na">data</span><span class="o">=</span><span class="p">{</span><span class="nx">movies</span><span class="p">}</span>
+<span class="w">        </span><span class="na">keyExtractor</span><span class="o">=</span><span class="p">{(</span><span class="nx">item</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">id</span><span class="p">}</span>
+<span class="w">        </span><span class="na">renderItem</span><span class="o">=</span><span class="p">{({</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="p">}</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">item</span><span class="o">:</span><span class="w"> </span><span class="kt">Movie</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">row</span><span class="p">}&gt;</span>
+<span class="w">            </span><span class="p">{</span><span class="nx">item</span><span class="p">.</span><span class="nx">title</span><span class="p">}</span><span class="w"> </span><span class="p">({</span><span class="nx">item</span><span class="p">.</span><span class="nx">year</span><span class="p">}){</span><span class="nx">item</span><span class="p">.</span><span class="nx">watched</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">" Watched"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">""</span><span class="p">}</span>
+<span class="w">          </span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">)}</span>
+<span class="w">        </span><span class="na">ListEmptyComponent</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">row</span><span class="p">}&gt;</span><span class="nx">No</span><span class="w"> </span><span class="nx">movies</span><span class="w"> </span><span class="nx">yet</span><span class="p">.&lt;/</span><span class="nt">Text</span><span class="p">&gt;}</span>
+<span class="w">      </span><span class="p">/&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p><strong>채점 기준</strong></p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>점수</th>
+<th>확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Describe</td>
+<td>1</td>
+<td><code>interface Movie</code> 네 필드, 타입 정확</td>
+</tr>
+<tr>
+<td>Unwrap</td>
+<td>3</td>
+<td>id를 <code>split(&quot;/&quot;).pop()</code>(1). <code>Number(...)</code>와 기본값 <code>??</code>(1). <code>toMovies</code>가 <code>documents ?? []</code>로 <code>{}</code> 처리(1)</td>
+</tr>
+<tr>
+<td>Wrap</td>
+<td>1</td>
+<td><code>{ stringValue }</code>, <code>{ integerValue: String(...) }</code>, <code>{ booleanValue }</code></td>
+</tr>
+<tr>
+<td>Show</td>
+<td>1</td>
+<td>행 문구, <code>keyExtractor</code>가 movie id</td>
+</tr>
+</tbody>
+</table>
+<p><strong>해설</strong></p>
+<ul>
+<li>정수만 문자열로 와요. <strong>boolean은 진짜 boolean</strong>(<code>booleanValue: true</code>)이라 변환이 필요 없어요. 보낼 때도 정수만 <code>String()</code>으로 바꿔요.</li>
+<li><code>fields?</code>와 각 필드의 <code>?</code>는 콘솔에서 손으로 만든 문서에 필드가 빠질 수 있어서예요. 세 번째 문서(<code>watched</code> 없음)가 그 경우. <code>?? false</code>가 없으면 <code>watched</code>가 <code>undefined</code>가 돼서 Movie 타입과 안 맞아요.</li>
+<li><code>!</code>(non-null assertion): <code>pop()</code>은 빈 배열이면 <code>undefined</code>를 돌려줄 수 있어서 타입이 <code>string | undefined</code>예요. name에는 항상 <code>/</code>가 있으니 &quot;확실히 있다&quot;고 알려 주는 거예요.</li>
+<li>어디에 나와 있나: W10 &quot;Step 1&quot; (문서 JSON 모양, Three things to notice), &quot;Step 2&quot; (FirestoreDocument, toBook, getBooks), &quot;Adding and Deleting &gt; Step 1&quot; (toFields)</li>
+</ul>
+<h3 id="sc6-firestore-writes-and-sign-in-빈칸-6점-빈칸당-05점">SC6. Firestore Writes and Sign-In 빈칸 (6점, 빈칸당 0.5점) <a class="anchor" aria-label="링크" href="#sc6-firestore-writes-and-sign-in-빈칸-6점-빈칸당-05점">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>빈칸</th>
+<th>✅ 정답</th>
+<th>왜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong><code>movies</code></strong></td>
+<td>만들기(POST)는 <strong>컬렉션</strong> URL로</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong><code>POST</code></strong></td>
+<td>Create = POST</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong><code>Bearer ${idToken}</code></strong></td>
+<td>로그인 토큰을 보내야 규칙(<code>request.auth</code>)을 통과</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong><code>JSON.stringify({ fields: toFields(movie) })</code></strong></td>
+<td>Firestore는 <code>{ fields: {...} }</code> 감싼 모양을 원함. 객체 그대로 넣으면 안 되고 문자열로</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong><code>!res.ok</code></strong></td>
+<td>fetch는 4xx/5xx에서 reject 안 함</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong><code>movies/${id}</code></strong></td>
+<td>삭제는 <strong>문서</strong> URL</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong><code>signInWithPassword</code></strong></td>
+<td>가입은 <code>signUp</code>, 로그인은 <code>signInWithPassword</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong><code>returnSecureToken: true</code></strong></td>
+<td>응답에 idToken을 달라는 뜻</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong><code>data.error.message</code></strong></td>
+<td>실패 이유(<code>INVALID_LOGIN_CREDENTIALS</code> 등)가 여기</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong><code>useAtomValue(userAtom)</code></strong></td>
+<td>레이아웃은 읽기만 하니까</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong><code>user !== null</code></strong></td>
+<td>로그인한 사람만 목록과 추가 화면</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong><code>user === null</code></strong></td>
+<td>로그인 안 한 사람만 sign-in 화면</td>
+</tr>
+</tbody>
+</table>
+<p><strong>해설</strong></p>
+<ul>
+<li>빈칸 4에서 <code>body: toFields(movie)</code>만 쓰면 두 군데가 틀려요: <code>fields</code>로 한 번 더 감싸야 하고, <code>JSON.stringify</code>로 문자열로 바꿔야 해요.</li>
+<li>빈칸 9는 <code>res.ok</code> 확인 <strong>전에</strong> <code>res.json()</code>을 읽는 이유이기도 해요. 실패해도 본문에 이유가 들어 있거든요.</li>
+<li>빈칸 11, 12를 반대로 쓰면 로그인한 사람이 sign-in 화면에 갇혀요.</li>
+<li>어디에 나와 있나: W10 &quot;Signing In &gt; Step 1, Step 3&quot;, &quot;Adding and Deleting &gt; Step 1, Step 2&quot;</li>
+</ul>
+<h3 id="sc7-fix-the-bugs-weeks-2-to-6-4점">SC7. Fix the Bugs, Weeks 2 to 6 (4점) <a class="anchor" aria-label="링크" href="#sc7-fix-the-bugs-weeks-2-to-6-4점">#</a></h3>
+<p><strong>✅ 모범답안</strong> (바뀐 부분)</p>
+<pre class="hl"><code class="language-jsx"><span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">MyApp</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">counts</span><span class="p">,</span><span class="w"> </span><span class="nx">setCounts</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useAtom</span><span class="p">(</span><span class="nx">countsAtom</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">addOne</span><span class="p">(</span><span class="nx">code</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Bug 3: the old code changed the atom's object directly and passed the same object back,</span>
+<span class="w">    </span><span class="c1">// so Jotai saw no change. Make a new object with the spread operator.</span>
+<span class="w">    </span><span class="nx">setCounts</span><span class="p">((</span><span class="nx">prev</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="p">...</span><span class="nx">prev</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">code</span><span class="p">]</span><span class="o">:</span><span class="w"> </span><span class="nx">prev</span><span class="p">[</span><span class="nx">code</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">}));</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">container</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Total</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">FlatList</span>
+<span class="w">        </span><span class="na">data</span><span class="o">=</span><span class="p">{</span><span class="nx">SNACKS</span><span class="p">}</span>
+<span class="w">        </span><span class="err">//</span><span class="w"> </span><span class="na">Bug</span><span class="w"> </span><span class="na">4</span><span class="err">:</span><span class="w"> </span><span class="na">the</span><span class="w"> </span><span class="na">rows</span><span class="w"> </span><span class="na">have</span><span class="w"> </span><span class="na">no</span><span class="w"> </span><span class="na">id</span><span class="w"> </span><span class="na">or</span><span class="w"> </span><span class="na">key</span><span class="w"> </span><span class="na">field</span><span class="err">,</span><span class="w"> </span><span class="na">so</span><span class="w"> </span><span class="na">FlatList</span><span class="w"> </span><span class="na">needs</span><span class="w"> </span><span class="na">a</span><span class="w"> </span><span class="na">keyExtractor.</span>
+<span class="w">        </span><span class="na">keyExtractor</span><span class="o">=</span><span class="p">{(</span><span class="nx">item</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">code</span><span class="p">}</span>
+<span class="w">        </span><span class="na">extraData</span><span class="o">=</span><span class="p">{</span><span class="nx">counts</span><span class="p">}</span>
+<span class="w">        </span><span class="err">//</span><span class="w"> </span><span class="na">Bug</span><span class="w"> </span><span class="na">1</span><span class="err">:</span><span class="w"> </span><span class="na">renderItem</span><span class="w"> </span><span class="na">gets</span><span class="w"> </span><span class="na">an</span><span class="w"> </span><span class="na">object</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">item</span><span class="err">,</span><span class="w"> </span><span class="na">index</span><span class="w"> </span><span class="p">}</span><span class="err">,</span><span class="w"> </span><span class="na">so</span><span class="w"> </span><span class="na">item</span><span class="w"> </span><span class="na">must</span><span class="w"> </span><span class="na">be</span><span class="w"> </span><span class="na">destructured.</span>
+<span class="w">        </span><span class="na">renderItem</span><span class="o">=</span><span class="p">{({</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">View</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">row</span><span class="p">}&gt;</span>
+<span class="w">            </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">name</span><span class="p">}&gt;</span>
+<span class="w">              </span><span class="p">{</span><span class="nx">item</span><span class="p">.</span><span class="nx">name</span><span class="p">}</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="nx">counts</span><span class="p">[</span><span class="nx">item</span><span class="p">.</span><span class="nx">code</span><span class="p">]}</span>
+<span class="w">            </span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">            </span><span class="p">{</span><span class="cm">/* Bug 2: addOne(item.code) ran during render. Pass a function instead. */</span><span class="p">}</span>
+<span class="w">            </span><span class="p">&lt;</span><span class="nt">Pressable</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">plus</span><span class="p">}</span><span class="w"> </span><span class="na">onPress</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">addOne</span><span class="p">(</span><span class="nx">item</span><span class="p">.</span><span class="nx">code</span><span class="p">)}&gt;</span>
+<span class="w">              </span><span class="p">&lt;</span><span class="nt">Text</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{</span><span class="nx">styles</span><span class="p">.</span><span class="nx">plusText</span><span class="p">}&gt;</span><span class="o">+</span><span class="p">&lt;/</span><span class="nt">Text</span><span class="p">&gt;</span>
+<span class="w">            </span><span class="p">&lt;/</span><span class="nt">Pressable</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">)}</span>
+<span class="w">      </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Button</span><span class="w"> </span><span class="na">title</span><span class="o">=</span><span class="s">"Reset"</span><span class="w"> </span><span class="na">onPress</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setCounts</span><span class="p">({</span><span class="w"> </span><span class="nx">chips</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">cookies</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">fruit</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="p">})}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">View</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+<p><strong>채점 기준</strong>: 버그 하나당 1점(고친 코드 + 무엇이 틀렸는지 주석).</p>
+<p><strong>해설</strong></p>
+<ol>
+<li><strong>구조분해 누락</strong> <code>renderItem={(item) =&gt; ...}</code>: <code>item</code>이 사실 <code>{ item, index, separators }</code> 객체라서 <code>item.name</code>이 <code>undefined</code>. 행에 <code>: undefined</code>만 보여요.</li>
+<li><strong>onPress 연결</strong> <code>onPress={addOne(item.code)}</code>: 렌더링할 때 바로 실행돼요. 탭해도 아무 일 없음. 화살표 함수로 감싸기.</li>
+<li><strong>상태 직접 변경</strong> <code>counts[code] = ...; setCounts(counts)</code>: 같은 객체를 다시 넣으니 Jotai가 바뀐 걸 몰라요(참조 비교). 스프레드로 새 객체 + <strong>계산된 키</strong> <code>[code]</code>. 이전 값에 의존하니 updater 형태.</li>
+<li><strong>key</strong>: FlatList는 <code>item.key</code>, 그 다음 <code>item.id</code>를 찾는데 이 데이터는 <code>code</code>라서 key 경고. <code>keyExtractor</code>로 문자열을 돌려줘요.</li>
+</ol>
+<ul>
+<li>보너스: <code>extraData={counts}</code>. 행이 데이터 밖의 state(counts)에 의존하니까 Week 6 규칙대로 넣어요. (없어도 이 앱은 동작하지만 교수님 채점 기준에 들어간 적이 있어요. Test 3 샘플 Q2 마지막 확인 항목.)</li>
+<li>어디에 나와 있나: Week 2 Jotai/State(course-notes <code>B-Components/hooks.md</code>, Week 2.2 notes), W5 FlatList keyExtractor, W6 &quot;Selectable rows&quot; extraData</li>
+</ul>
+<hr />
+</article></div>
+<script>(function(){var links=[].slice.call(document.querySelectorAll('.toc a'));var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('active');});var a=map[e.target.id];if(a){a.classList.add('active');a.scrollIntoView({block:'nearest'});}}});},{rootMargin:'-70px 0px -75% 0px'});
+document.querySelectorAll('.md h2[id], .md h3[id]').forEach(function(h){io.observe(h);});})();</script>
+<script>
+(function(){var b=document.getElementById('theme');function lab(){var d=document.documentElement.dataset.theme==='dark';b.innerHTML=d?'☀️<span class="t"> 라이트</span>':'🌙<span class="t"> 다크</span>';b.title=d?'라이트 모드로':'다크 모드로';}lab();b.onclick=function(){var n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('studyhub-theme',n);}catch(e){}lab();};
+var t=document.getElementById('toc-toggle'),toc=document.querySelector('.toc');if(t&&toc){t.onclick=function(){toc.classList.toggle('open');};toc.addEventListener('click',function(e){if(e.target.closest('a'))toc.classList.remove('open');});}
+document.querySelectorAll('.md pre').forEach(function(p){var c=document.createElement('button');c.className='copy';c.textContent='복사';c.onclick=function(){navigator.clipboard.writeText(p.querySelector('code').innerText).then(function(){c.textContent='복사됨';setTimeout(function(){c.textContent='복사';},1200);});};p.appendChild(c);});
+})();
+</script>
+<script src="../../assets/sync.js?v=eafba866"></script><script src="../../assets/timer.js?v=eafba866"></script><script src="../../assets/snack.js?v=eafba866"></script><script src="../../assets/resume.js?v=eafba866"></script>
+</body></html>
